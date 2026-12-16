@@ -5,6 +5,7 @@ import { AvailabilityToggle } from "@/components/dashboard/availability-toggle";
 import { DashboardSkeleton } from "@/components/dashboard/dashboard-skeleton";
 import { DashboardWelcome } from "@/components/dashboard/dashboard-welcome";
 import { RequestBoard } from "@/components/dashboard/request-board";
+import { AvatarUpload } from "@/components/shared/avatar-upload";
 import { Rating } from "@/components/shared/rating";
 import { requireUser } from "@/lib/auth/session";
 import { getBookingsForTechnician, getOpenBookingsForTechnician } from "@/lib/data/bookings";
@@ -47,6 +48,7 @@ async function TechnicianDashboard() {
         subtitle="داواکارییە نوێیەکان قبوڵ بکە و دۆخی کارەکانت نوێ بکەرەوە."
         actions={
           <>
+            <AvatarUpload name={user.fullName} value={user.avatarUrl} autoSaveSelf compact />
             <div className="rounded-full border border-border/80 bg-muted/60 px-3.5 py-2 dark:border-white/12 dark:bg-zinc-900">
               <Rating rating={profile.averageRating} reviewsCount={profile.totalReviews} />
             </div>

@@ -301,6 +301,7 @@ const createTechnicianSchema = z.object({
   baseVisitFee: z.number().min(0).max(100_000_000).default(10000),
   currency: z.enum(["IQD", "USD"]).default("IQD"),
   bio: z.string().trim().max(1000).optional(),
+  avatarUrl: z.string().trim().url().optional().or(z.literal("")),
   serviceIds: z.array(z.uuid()).min(1, "لانیکەم خزمەتگوزارییەک بۆ ئەم تەکنیکارە هەڵبژێرە"),
   isVerified: z.boolean().default(true),
   isAvailable: z.boolean().default(true),
@@ -316,6 +317,7 @@ export async function adminCreateTechnicianAction(input: {
   baseVisitFee: number;
   currency?: Currency;
   bio?: string;
+  avatarUrl?: string;
   serviceIds: string[];
   isVerified?: boolean;
   isAvailable?: boolean;
@@ -347,6 +349,7 @@ export async function adminCreateTechnicianAction(input: {
       fullName: data.fullName,
       email: data.email,
       phone: data.phone,
+      avatarUrl: data.avatarUrl || null,
       role: "TECHNICIAN",
       isActive: true,
     }),
@@ -389,6 +392,7 @@ const updateTechnicianSchema = z.object({
   yearsOfExperience: z.number().int().min(0).max(70),
   baseVisitFee: z.number().min(0).max(100_000_000),
   bio: z.string().trim().max(1000).optional(),
+  avatarUrl: z.string().trim().url().optional().or(z.literal("")),
   serviceIds: z.array(z.uuid()).min(1, "لانیکەم خزمەتگوزارییەک هەڵبژێرە"),
   isVerified: z.boolean(),
   isAvailable: z.boolean(),
@@ -403,6 +407,7 @@ export async function adminUpdateTechnicianAction(input: {
   yearsOfExperience: number;
   baseVisitFee: number;
   bio?: string;
+  avatarUrl?: string;
   serviceIds: string[];
   isVerified: boolean;
   isAvailable: boolean;
@@ -429,7 +434,14 @@ export async function adminUpdateTechnicianAction(input: {
 
   const uniqueServiceIds = Array.from(new Set(data.serviceIds));
   const queries: Batch = [
-    db.update(users).set({ fullName: data.fullName, phone: data.phone }).where(eq(users.id, existing.userId)),
+    db
+      .update(users)
+      .set({
+        fullName: data.fullName,
+        phone: data.phone,
+        ...(data.avatarUrl !== undefined ? { avatarUrl: data.avatarUrl || null } : {}),
+      })
+      .where(eq(users.id, existing.userId)),
     db
       .update(technicianProfiles)
       .set({

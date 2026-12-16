@@ -5,6 +5,11 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: ["192.168.1.63", "192.168.*.*"],
   cacheComponents: true,
   partialPrefetching: true,
+  images: {
+    remotePatterns: [
+      { protocol: "https", hostname: "ik.imagekit.io" },
+    ],
+  },
   experimental: {
     turbopackPluginRuntimeStrategy: "workerThreads",
   },

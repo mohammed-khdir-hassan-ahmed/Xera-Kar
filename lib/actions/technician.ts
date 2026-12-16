@@ -5,7 +5,7 @@ import { refresh, updateTag } from "next/cache";
 import { getCurrentUser } from "@/lib/auth/session";
 import { AVAILABILITY_META, CACHE_TAGS } from "@/lib/constants";
 import { db } from "@/lib/db";
-import { notifications, technicianProfiles } from "@/lib/db/schema";
+import { notifications, technicianProfiles, users } from "@/lib/db/schema";
 import type { ActionResult } from "@/lib/types";
 
 /** The signed-in technician toggles "available / busy". */
@@ -65,4 +65,20 @@ export async function setTechnicianVerifiedAction(technicianId: string, isVerifi
   updateTag(CACHE_TAGS.technicians);
   updateTag(CACHE_TAGS.stats);
   return { ok: true, message: isVerified ? "تەکنیکارەکە پشتڕاست کرایەوە" : "پشتڕاستکردنەوە لابرا" };
+}
+
+/** Update the signed-in user's own profile photo (ImageKit URL). */
+export async function updateMyAvatarAction(avatarUrl: string | null): Promise<ActionResult> {
+  const user = await getCurrentUser();
+  if (!user) return { ok: false, message: "تکایە سەرەتا بچۆ ژوورەوە" };
+
+  const cleaned = avatarUrl?.trim() || null;
+  if (cleaned && !cleaned.startsWith("https://ik.imagekit.io/")) {
+    return { ok: false, message: "لینکی وێنەکە نادروستە" };
+  }
+
+  await db.update(users).set({ avatarUrl: cleaned }).where(eq(users.id, user.id));
+  updateTag(CACHE_TAGS.technicians);
+  refresh();
+  return { ok: true, message: cleaned ? "وێنەی پڕۆفایلەکەت بە سەرکەوتوویی نوێ کرایەوە" : "وێنەی پڕۆفایلەکەت لابرا" };
 }

@@ -45,6 +45,7 @@ export interface AdminTechnicianRow {
   fullName: string;
   email: string;
   phone: string;
+  avatarUrl: string | null;
   bio: string | null;
   city: string;
   serviceArea: string[];
@@ -132,6 +133,7 @@ export async function getAllTechniciansForAdmin(): Promise<AdminTechnicianRow[]>
       fullName: users.fullName,
       email: users.email,
       phone: users.phone,
+      avatarUrl: users.avatarUrl,
       bio: technicianProfiles.bio,
       city: technicianProfiles.city,
       serviceArea: technicianProfiles.serviceArea,

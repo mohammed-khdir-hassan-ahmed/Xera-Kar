@@ -17,8 +17,10 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { VerifyTechnicianButton } from "@/components/dashboard/verify-technician-button";
+import { AvatarUpload } from "@/components/shared/avatar-upload";
 import { EmptyState } from "@/components/shared/empty-state";
 import { AvailabilityBadge } from "@/components/shared/status-badge";
+import { UserAvatar } from "@/components/shared/user-avatar";
 import { adminCreateTechnicianAction, adminUpdateTechnicianAction } from "@/lib/actions/admin";
 import { CITIES } from "@/lib/constants";
 import type { AdminCategoryRow, AdminServiceRow, AdminTechnicianRow } from "@/lib/data/admin";
@@ -46,6 +48,7 @@ export function TechniciansManager({ technicians, categories, services }: Techni
   const [years, setYears] = useState("3");
   const [visitFee, setVisitFee] = useState("15000");
   const [bio, setBio] = useState("");
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [selectedServices, setSelectedServices] = useState<string[]>([]);
   const [isVerified, setIsVerified] = useState(true);
   const [isAvailable, setIsAvailable] = useState(true);
@@ -78,6 +81,7 @@ export function TechniciansManager({ technicians, categories, services }: Techni
     setYears("3");
     setVisitFee("15000");
     setBio("");
+    setAvatarUrl(null);
     setSelectedServices(services.slice(0, 2).map((s) => s.id));
     setIsVerified(true);
     setIsAvailable(true);
@@ -94,6 +98,7 @@ export function TechniciansManager({ technicians, categories, services }: Techni
     setYears(String(t.yearsOfExperience));
     setVisitFee(String(t.baseVisitFee));
     setBio(t.bio ?? "");
+    setAvatarUrl(t.avatarUrl);
     setSelectedServices(t.serviceIds);
     setIsVerified(t.isVerified);
     setIsAvailable(t.isAvailable);
@@ -132,6 +137,7 @@ export function TechniciansManager({ technicians, categories, services }: Techni
             yearsOfExperience: Number(years) || 0,
             baseVisitFee: Number(visitFee) || 0,
             bio: bio || undefined,
+            avatarUrl: avatarUrl ?? "",
             serviceIds: selectedServices,
             isVerified,
             isAvailable,
@@ -145,6 +151,7 @@ export function TechniciansManager({ technicians, categories, services }: Techni
             yearsOfExperience: Number(years) || 0,
             baseVisitFee: Number(visitFee) || 0,
             bio: bio || undefined,
+            avatarUrl: avatarUrl ?? "",
             serviceIds: selectedServices,
             isVerified,
             isAvailable,
@@ -228,13 +235,23 @@ export function TechniciansManager({ technicians, categories, services }: Techni
               {visible.map((t) => (
                 <tr key={t.id} className={t.isVerified ? "" : "bg-brand/5 dark:bg-brand/15"}>
                   <td className="px-5 py-3.5">
-                    <p className="inline-flex items-center gap-1.5 font-bold text-foreground">
-                      {t.fullName}
-                      {t.isVerified && <BadgeCheck className="size-4 fill-sky-500 text-white dark:text-zinc-950" />}
-                    </p>
-                    <p className="mt-0.5 text-xs text-muted-foreground">
-                      {t.categoryNames.length > 0 ? t.categoryNames.join("، ") : "هیچ خزمەتگوزارییەک دیاری نەکراوە"}
-                    </p>
+                    <div className="flex items-center gap-3">
+                      <UserAvatar
+                        name={t.fullName}
+                        src={t.avatarUrl}
+                        className="size-10 shrink-0 ring-1 ring-border/70 dark:ring-white/10"
+                        fallbackClassName="bg-brand text-xs text-white"
+                      />
+                      <div className="min-w-0">
+                        <p className="inline-flex items-center gap-1.5 font-bold text-foreground">
+                          <span className="truncate">{t.fullName}</span>
+                          {t.isVerified && <BadgeCheck className="size-4 shrink-0 fill-sky-500 text-white dark:text-zinc-950" />}
+                        </p>
+                        <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                          {t.categoryNames.length > 0 ? t.categoryNames.join("، ") : "هیچ خزمەتگوزارییەک دیاری نەکراوە"}
+                        </p>
+                      </div>
+                    </div>
                   </td>
                   <td className="px-4 py-3.5 text-muted-foreground tabular-nums">
                     <div dir="ltr" className="text-end font-medium text-foreground">
@@ -287,6 +304,8 @@ export function TechniciansManager({ technicians, categories, services }: Techni
           </DialogHeader>
 
           <form onSubmit={handleSave} className="grid gap-4">
+            <AvatarUpload name={fullName || editing?.fullName || "وەستا"} value={avatarUrl} onChange={setAvatarUrl} />
+
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="grid gap-1.5">
                 <Label htmlFor="tech-name">ناوی تەواو *</Label>
