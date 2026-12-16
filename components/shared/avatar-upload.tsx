@@ -19,7 +19,49 @@ interface AvatarUploadProps {
   className?: string;
 }
 
-const MAX_BYTES = 5 * 1024 * 1024;
+const MAX_BYTES = 20 * 1024 * 1024; // 20 MB raw limit
+const MAX_DIMENSION = 800;
+
+/**
+ * Compresses & resizes any browser-decodable image to lightweight WebP/JPEG
+ * before uploading. Falls back to the original file for formats like HEIC
+ * so ImageKit can convert & compress them server-side.
+ */
+async function compressImage(file: File): Promise<File> {
+  if (file.type === "image/svg+xml" || file.type === "image/gif") return file;
+
+  try {
+    const objectUrl = URL.createObjectURL(file);
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error("decode-failed"));
+      el.src = objectUrl;
+    });
+    URL.revokeObjectURL(objectUrl);
+
+    const scale = Math.min(1, MAX_DIMENSION / Math.max(img.width, img.height));
+    const width = Math.max(1, Math.round(img.width * scale));
+    const height = Math.max(1, Math.round(img.height * scale));
+
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return file;
+    ctx.drawImage(img, 0, 0, width, height);
+
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob((b) => resolve(b), "image/webp", 0.82),
+    );
+    if (!blob || blob.size >= file.size) return file;
+
+    const baseName = file.name.replace(/\.[^.]+$/, "") || "avatar";
+    return new File([blob], `${baseName}.webp`, { type: "image/webp" });
+  } catch {
+    return file;
+  }
+}
 
 export function AvatarUpload({
   name,
@@ -47,19 +89,16 @@ export function AvatarUpload({
     e.target.value = "";
     if (!file) return;
 
-    if (!file.type.startsWith("image/")) {
-      toast.error("تکایە تەنها وێنە هەڵبژێرە");
-      return;
-    }
     if (file.size > MAX_BYTES) {
-      toast.error("قەبارەی وێنە نابێت لە 5 مێگابایت زیاتر بێت");
+      toast.error("قەبارەی وێنە نابێت لە 20 مێگابایت زیاتر بێت");
       return;
     }
 
     setUploading(true);
     try {
+      const compressed = await compressImage(file);
       const form = new FormData();
-      form.append("file", file);
+      form.append("file", compressed);
       const res = await fetch("/api/upload/avatar", { method: "POST", body: form });
       const data = (await res.json().catch(() => null)) as { ok?: boolean; url?: string; message?: string } | null;
 
@@ -79,7 +118,7 @@ export function AvatarUpload({
           else toast.error(result.message);
         });
       } else {
-        toast.success("وێنەکە ئەپڵۆد کرا");
+        toast.success("وێنەکە کۆمپرێس و ئەپڵۆد کرا");
       }
     } catch {
       toast.error("هەڵەی پەیوەندی ڕوویدا، دووبارە هەوڵ بدەرەوە");
@@ -106,7 +145,7 @@ export function AvatarUpload({
         <input
           ref={inputRef}
           type="file"
-          accept="image/jpeg,image/png,image/webp,image/avif"
+          accept="image/*"
           onChange={handleFileChange}
           className="hidden"
         />
@@ -135,7 +174,7 @@ export function AvatarUpload({
       <input
         ref={inputRef}
         type="file"
-        accept="image/jpeg,image/png,image/webp,image/avif"
+        accept="image/*"
         onChange={handleFileChange}
         className="hidden"
       />
@@ -160,7 +199,7 @@ export function AvatarUpload({
       <div className="min-w-0 flex-1">
         <p className="text-sm font-bold text-foreground">وێنەی ڕاستەقینەی وەستا</p>
         <p className="text-xs text-muted-foreground">
-          وێنەیەکی ڕوونی دەموچاو دابنێ تا کڕیارەکان بتناسنەوە (JPG / PNG / WebP — تا 5MB).
+          هەموو جۆرە وێنەیەک قبوڵ دەکرێت و خۆکارانە قەبارەکەی کەم دەکرێتەوە (کۆمپرێس دەکرێت).
         </p>
         <div className="mt-2.5 flex flex-wrap items-center gap-2">
           <Button

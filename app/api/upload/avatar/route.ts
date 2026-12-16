@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth/session";
 
-const MAX_BYTES = 5 * 1024 * 1024; // 5 MB
-const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/avif"]);
+const MAX_BYTES = 20 * 1024 * 1024; // 20 MB (raw phone photos / HEIC fallback)
+const IMAGE_EXT_RE = /\.(jpe?g|png|webp|avif|gif|bmp|tiff?|heic|heif|svg|ico)$/i;
 
 export async function POST(request: Request) {
   const user = await getCurrentUser();
@@ -20,14 +20,18 @@ export async function POST(request: Request) {
   if (!(file instanceof File)) {
     return NextResponse.json({ ok: false, message: "تکایە وێنەیەک هەڵبژێرە" }, { status: 400 });
   }
-  if (!ALLOWED_TYPES.has(file.type)) {
-    return NextResponse.json({ ok: false, message: "تەنها فۆرماتی JPG، PNG، یان WebP قبوڵ دەکرێت" }, { status: 400 });
+
+  const isImage = file.type.startsWith("image/") || IMAGE_EXT_RE.test(file.name);
+  if (!isImage) {
+    return NextResponse.json({ ok: false, message: "تکایە تەنها فایلی وێنە هەڵبژێرە" }, { status: 400 });
   }
   if (file.size > MAX_BYTES) {
-    return NextResponse.json({ ok: false, message: "قەبارەی وێنە نابێت لە 5 مێگابایت زیاتر بێت" }, { status: 400 });
+    return NextResponse.json({ ok: false, message: "قەبارەی وێنە نابێت لە 20 مێگابایت زیاتر بێت" }, { status: 400 });
   }
 
-  const ext = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : file.type === "image/avif" ? "avif" : "jpg";
+  const extMatch = file.name.match(/\.([a-z0-9]+)$/i);
+  const ext = extMatch ? extMatch[1].toLowerCase() : "webp";
+
   const uploadForm = new FormData();
   uploadForm.append("file", file);
   uploadForm.append("fileName", `avatar-${user.id}-${Date.now()}.${ext}`);
@@ -51,5 +55,10 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, message: "وەڵامی نادروست لە ImageKitـەوە" }, { status: 502 });
   }
 
-  return NextResponse.json({ ok: true, url: payload.url });
+  // ImageKit automatic compression + optimal format (WebP/AVIF) for fast loading on mobile
+  const optimizedUrl = payload.url.includes("?")
+    ? `${payload.url}&tr=w-600,q-80,f-auto`
+    : `${payload.url}?tr=w-600,q-80,f-auto`;
+
+  return NextResponse.json({ ok: true, url: optimizedUrl });
 }
