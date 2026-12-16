@@ -4,7 +4,7 @@ import { and, asc, desc, eq, inArray, sql, type SQL } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { CACHE_TAGS, type TechnicianSort } from "@/lib/constants";
 import { db } from "@/lib/db";
-import { serviceCategories, services, technicianProfiles, technicianServices, users } from "@/lib/db/schema";
+import { bookings, reviews, serviceCategories, services, technicianProfiles, technicianServices, users } from "@/lib/db/schema";
 import type { CategoryRef, TechnicianView } from "@/lib/types";
 
 /* ------------------------------------------------------------------ */
@@ -211,4 +211,40 @@ export async function getPlatformStats(): Promise<PlatformStats> {
 export async function getTechnicianProfileForUser(userId: string): Promise<TechnicianView | null> {
   const [technician] = await loadTechnicians([eq(technicianProfiles.userId, userId)], 1);
   return technician ?? null;
+}
+
+export interface TechnicianReviewItem {
+  id: string;
+  customerName: string;
+  serviceTitle: string;
+  rating: number;
+  comment: string | null;
+  createdAt: string;
+}
+
+/** Public customer reviews for a specific technician. */
+export async function getTechnicianReviews(technicianId: string, limit = 12): Promise<TechnicianReviewItem[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CACHE_TAGS.technicians, CACHE_TAGS.stats);
+  if (!/^[0-9a-f-]{36}$/i.test(technicianId)) return [];
+
+  const rows = await db
+    .select({
+      id: reviews.id,
+      customerName: users.fullName,
+      serviceTitle: services.titleKu,
+      rating: reviews.rating,
+      comment: reviews.comment,
+      createdAt: reviews.createdAt,
+    })
+    .from(reviews)
+    .innerJoin(users, eq(users.id, reviews.customerId))
+    .innerJoin(bookings, eq(bookings.id, reviews.bookingId))
+    .innerJoin(services, eq(services.id, bookings.serviceId))
+    .where(eq(reviews.technicianId, technicianId))
+    .orderBy(desc(reviews.createdAt))
+    .limit(limit);
+
+  return rows.map((r) => ({ ...r, createdAt: r.createdAt.toISOString() }));
 }

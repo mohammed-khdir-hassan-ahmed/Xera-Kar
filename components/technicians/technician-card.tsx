@@ -5,7 +5,6 @@ import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { CategoryIcon } from "@/components/shared/category-icon";
 import { AvailabilityBadge } from "@/components/shared/status-badge";
 import { UserAvatar } from "@/components/shared/user-avatar";
-import { TechnicianDetailsDialog } from "@/components/technicians/technician-details-dialog";
 import { formatPrice, formatRating } from "@/lib/format";
 import type { TechnicianView } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -42,7 +41,7 @@ export function TechnicianCard({ technician, className }: TechnicianCardProps) {
           </span>
         </div>
 
-        <div className="flex items-center gap-3.5">
+        <Link href={`/technicians/${technician.id}`} className="flex items-center gap-3.5">
           <div className="relative shrink-0">
             <UserAvatar
               name={technician.fullName}
@@ -61,7 +60,9 @@ export function TechnicianCard({ technician, className }: TechnicianCardProps) {
 
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5">
-              <h3 className="truncate text-base font-bold text-foreground">{technician.fullName}</h3>
+              <h3 className="truncate text-base font-bold text-foreground transition-colors group-hover:text-brand dark:group-hover:text-[#7da0ff]">
+                {technician.fullName}
+              </h3>
               {technician.isVerified && (
                 <BadgeCheck className="size-4.5 shrink-0 fill-sky-500 text-white dark:text-zinc-950" aria-label="پشتڕاستکراوە" />
               )}
@@ -73,7 +74,7 @@ export function TechnicianCard({ technician, className }: TechnicianCardProps) {
               </p>
             )}
           </div>
-        </div>
+        </Link>
       </div>
 
       <CardContent className="flex flex-1 flex-col gap-3.5 px-5 pt-1 pb-4">
@@ -139,7 +140,9 @@ export function TechnicianCard({ technician, className }: TechnicianCardProps) {
               <ArrowLeft className="size-4" />
             </Link>
           </Button>
-          <TechnicianDetailsDialog technician={technician} />
+          <Button asChild variant="outline" size="lg" className="h-10 rounded-full px-4">
+            <Link href={`/technicians/${technician.id}`}>پڕۆفایل</Link>
+          </Button>
         </div>
       </CardFooter>
     </Card>
