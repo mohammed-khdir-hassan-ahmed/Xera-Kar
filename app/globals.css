@@ -1,0 +1,212 @@
+@layer theme, base, clerk, components, utilities;
+
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  /* Fonts: `--font-sirwan` is injected by next/font (public/fonts/index.ts) */
+  --font-sans: var(--font-sirwan), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-sirwan), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Brand palette */
+  --color-navy: #0a192f;
+  --color-navy-900: #071324;
+  --color-navy-800: #112240;
+  --color-navy-700: #1b2f52;
+  --color-navy-600: #233c66;
+  --color-navy-100: #e6ebf3;
+  --color-navy-50: #f3f6fa;
+  --color-brand: #2952cc;
+  --color-brand-600: #2342a8;
+  --color-brand-700: #1c3585;
+  --color-brand-100: #dce4fa;
+  --color-brand-50: #eef2fd;
+
+  /* Animations */
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-progress: progress 2.4s ease-in-out infinite;
+
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+
+  @keyframes progress {
+    0% {
+      transform: translateX(100%);
+    }
+    100% {
+      transform: translateX(-100%);
+    }
+  }
+
+  /* shadcn semantic tokens */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/*
+ * Light theme.
+ * - Navy (#0A192F) is the main brand / text colour.
+ * - Blue (#2952CC) is `--primary` — the single accent colour —, so every default <Button> and focus ring
+ *   uses it for the main call-to-action.
+ */
+:root {
+  --background: #f6f8fb;
+  --foreground: #0a192f;
+  --card: #ffffff;
+  --card-foreground: #0a192f;
+  --popover: #ffffff;
+  --popover-foreground: #0a192f;
+  --primary: #2952cc;
+  --primary-foreground: #ffffff;
+  --secondary: #e6ebf3;
+  --secondary-foreground: #0a192f;
+  --muted: #eef2f7;
+  --muted-foreground: #5b6b82;
+  --accent: #f3f6fa;
+  --accent-foreground: #0a192f;
+  --destructive: #dc2626;
+  --border: #e2e8f0;
+  --input: #d7dee8;
+  --ring: #2952cc;
+  --chart-1: #2952cc;
+  --chart-2: #0a192f;
+  --chart-3: #233c66;
+  --chart-4: #f59e0b;
+  --chart-5: #10b981;
+  --radius: 0.75rem;
+  --sidebar: #0a192f;
+  --sidebar-foreground: #e6ebf3;
+  --sidebar-primary: #2952cc;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #112240;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #1b2f52;
+  --sidebar-ring: #2952cc;
+}
+
+.dark {
+  --background: #071324;
+  --foreground: #e6ebf3;
+  --card: #0a192f;
+  --card-foreground: #e6ebf3;
+  --popover: #0a192f;
+  --popover-foreground: #e6ebf3;
+  --primary: #2952cc;
+  --primary-foreground: #ffffff;
+  --secondary: #112240;
+  --secondary-foreground: #e6ebf3;
+  --muted: #112240;
+  --muted-foreground: #94a3b8;
+  --accent: #1b2f52;
+  --accent-foreground: #ffffff;
+  --destructive: #f87171;
+  --border: rgb(255 255 255 / 10%);
+  --input: rgb(255 255 255 / 15%);
+  --ring: #2952cc;
+  --sidebar: #071324;
+  --sidebar-foreground: #e6ebf3;
+  --sidebar-primary: #2952cc;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #112240;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: rgb(255 255 255 / 10%);
+  --sidebar-ring: #2952cc;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    scroll-behavior: smooth;
+    /* Hide the page scrollbar while keeping wheel / touch / keyboard scrolling. */
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+  body {
+    @apply bg-background text-foreground;
+    /* Arabic-script text needs a little more vertical room */
+    line-height: 1.75;
+    text-rendering: optimizeLegibility;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  /* Keep Clerk inputs crisp (1px border only, no outer glow shadow) when invalid */
+  .cl-formFieldInput[aria-invalid="true"],
+  .cl-formFieldInput[data-invalid="true"] {
+    box-shadow: none !important;
+  }
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-float,
+  .animate-progress {
+    animation: none;
+  }
+}

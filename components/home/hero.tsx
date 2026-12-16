@@ -1,0 +1,215 @@
+import Link from "next/link";
+import { Suspense } from "react";
+import { ArrowLeft, BadgeCheck, Clock, MapPin, ShieldCheck, Sparkles, Star, Wrench } from "lucide-react";
+import BlurText from "@/components/react-bits/blur-text";
+import CountUp from "@/components/react-bits/count-up";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { getPlatformStats } from "@/lib/data/technicians";
+
+export function Hero() {
+  return (
+    <section className="relative isolate -mt-[4.75rem] overflow-hidden pt-28 pb-16 lg:pt-36 lg:pb-24">
+      <HeroBackdrop />
+
+      <div className="container mx-auto grid items-center gap-12 px-4 lg:grid-cols-[1.15fr_1fr]">
+        <div className="flex flex-col items-start gap-6">
+          <span className="inline-flex items-center gap-2 rounded-full border border-brand/20 bg-brand/8 px-4 py-1.5 text-sm font-medium text-brand-700 shadow-xs backdrop-blur-sm dark:border-brand/30 dark:bg-brand/15 dark:text-brand-100">
+            <span className="relative flex size-2">
+              <span className="absolute inline-flex size-full animate-ping rounded-full bg-brand opacity-75" />
+              <span className="relative inline-flex size-2 rounded-full bg-brand" />
+            </span>
+            <Sparkles className="size-3.5 text-brand dark:text-brand-100" />
+            <span>خزمەتگوزاریی ٢٤/٧ لە سەرانسەری هەرێمی کوردستان</span>
+          </span>
+
+          <h1 className="text-4xl leading-[1.35] font-bold tracking-tight sm:text-5xl lg:text-6xl lg:leading-[1.28]">
+            <BlurText
+              as="span"
+              text="تەکنیکاری شارەزا،"
+              delay={60}
+              stepDuration={0.3}
+              trigger="load"
+              className="text-foreground"
+            />
+            <BlurText
+              as="span"
+              text="لە چەند خولەکێکدا لە دەرگاکەتە"
+              delay={60}
+              stepDuration={0.3}
+              trigger="load"
+              className="text-brand dark:text-[#6b8eff]"
+            />
+          </h1>
+
+          <p className="max-w-xl text-lg leading-relaxed text-muted-foreground">
+            بۆریچی، کارەباچی، ئایتی و زیاتر. کێشەکەت بنووسە، نزیکترین تەکنیکاری پشتڕاستکراو داواکارییەکەت وەردەگرێت و
+            دۆخی کارەکە ڕاستەوخۆ بەدوادا دەچیت.
+          </p>
+
+          <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+            <Button asChild size="xl" className="rounded-full px-7 shadow-lg shadow-brand/25">
+              <Link href="/book">
+                داواکردنی تەکنیکار
+                <ArrowLeft />
+              </Link>
+            </Button>
+            <Button
+              asChild
+              size="xl"
+              variant="outline"
+              className="rounded-full border-border/80 bg-card/70 px-7 backdrop-blur-sm hover:border-brand/40 hover:bg-accent dark:border-white/15 dark:bg-navy-800/60"
+            >
+              <Link href="/register?role=technician">ببە بە تەکنیکار</Link>
+            </Button>
+          </div>
+
+          <ul className="flex flex-wrap gap-x-6 gap-y-2 pt-1 text-sm font-medium text-muted-foreground">
+            <li className="inline-flex items-center gap-1.5">
+              <ShieldCheck className="size-4 text-brand dark:text-[#6b8eff]" /> تەکنیکاری پشتڕاستکراو
+            </li>
+            <li className="inline-flex items-center gap-1.5">
+              <Clock className="size-4 text-brand dark:text-[#6b8eff]" /> وەڵامدانەوەی خێرا
+            </li>
+            <li className="inline-flex items-center gap-1.5">
+              <Star className="size-4 text-brand dark:text-[#6b8eff]" /> نرخی ڕوون
+            </li>
+          </ul>
+        </div>
+
+        <DispatchPreview />
+      </div>
+
+      <div className="container mx-auto mt-14 px-4 lg:mt-20">
+        <Suspense fallback={<HeroStatsSkeleton />}>
+          <HeroStats />
+        </Suspense>
+      </div>
+    </section>
+  );
+}
+
+function HeroBackdrop() {
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+      {/* Soft radial aura in both light and dark modes */}
+      <div className="absolute -top-44 start-[-8%] size-[38rem] rounded-full bg-brand/12 blur-[130px] dark:bg-brand/28" />
+      <div className="absolute end-[-10%] bottom-[-15%] size-[32rem] rounded-full bg-sky-400/10 blur-[130px] dark:bg-sky-500/15" />
+      {/* Subtle architectural grid matching the uploaded navbar backdrop */}
+      <div className="absolute inset-0 bg-[linear-gradient(to_right,rgb(10_25_47/0.045)_1px,transparent_1px),linear-gradient(to_bottom,rgb(10_25_47/0.045)_1px,transparent_1px)] [mask-image:radial-gradient(ellipse_at_top,black_35%,transparent_80%)] bg-[size:44px_44px] dark:bg-[linear-gradient(to_right,rgb(255_255_255/0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgb(255_255_255/0.05)_1px,transparent_1px)]" />
+    </div>
+  );
+}
+
+/** Static illustration of a live dispatch — pure CSS, responsive to light & dark theme. */
+function DispatchPreview() {
+  return (
+    <div className="relative mx-auto w-full max-w-md lg:mx-0 lg:ms-auto">
+      <div
+        aria-hidden
+        className="absolute -inset-4 -z-10 rounded-[2.25rem] bg-linear-to-tr from-brand/15 via-transparent to-sky-400/10 blur-2xl dark:from-brand/25 dark:to-sky-500/15"
+      />
+      <div className="animate-float rounded-3xl border border-border/80 bg-card/95 p-5 text-card-foreground shadow-2xl shadow-navy/10 backdrop-blur-md dark:border-white/10 dark:bg-navy-800/90 dark:shadow-black/40">
+        <div className="flex items-center justify-between">
+          <span className="text-sm font-bold text-foreground">داواکاری #KH-1001</span>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-brand/10 px-3 py-1 text-xs font-semibold text-brand dark:bg-brand/25 dark:text-brand-100">
+            <span className="size-1.5 animate-pulse rounded-full bg-brand dark:bg-[#6b8eff]" />
+            لە ڕێگادایە
+          </span>
+        </div>
+
+        <div className="mt-4 flex items-center gap-3 rounded-2xl border border-border/60 bg-muted/60 p-3.5 dark:border-white/8 dark:bg-navy/70">
+          <span className="grid size-12 place-items-center rounded-full bg-brand text-sm font-bold text-white shadow-sm shadow-brand/30">
+            کئ
+          </span>
+          <div className="flex-1">
+            <p className="flex items-center gap-1 font-bold text-foreground">
+              کاروان ئەحمەد <BadgeCheck className="size-4 fill-sky-500 text-white dark:text-navy" />
+            </p>
+            <p className="flex items-center gap-1 text-xs text-muted-foreground">
+              <Wrench className="size-3.5 text-brand dark:text-[#6b8eff]" /> بۆریچی ·{" "}
+              <Star className="size-3.5 fill-amber-400 text-amber-400" /> ٤.٩
+            </p>
+          </div>
+          <div className="text-center">
+            <p className="text-2xl font-bold text-brand dark:text-[#6b8eff]">٨</p>
+            <p className="text-xs text-muted-foreground">خولەک</p>
+          </div>
+        </div>
+
+        <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-muted dark:bg-navy-900">
+          <div className="animate-progress h-full w-1/2 rounded-full bg-linear-to-l from-brand-700 to-brand dark:from-brand dark:to-[#6b8eff]" />
+        </div>
+
+        <ol className="mt-4 grid grid-cols-4 gap-2 text-center text-[11px]">
+          {["نێردرا", "قبوڵکرا", "لە ڕێگادایە", "تەواو"].map((label, i) => (
+            <li key={label} className="grid justify-items-center gap-1.5">
+              <span
+                className={
+                  i < 2
+                    ? "size-2.5 rounded-full bg-emerald-500"
+                    : i === 2
+                      ? "size-2.5 rounded-full bg-brand ring-4 ring-brand/20 dark:bg-[#6b8eff]"
+                      : "size-2.5 rounded-full bg-border"
+                }
+              />
+              <span className={i <= 2 ? "font-semibold text-foreground" : "text-muted-foreground"}>{label}</span>
+            </li>
+          ))}
+        </ol>
+
+        <p className="mt-4 flex items-center gap-1.5 rounded-xl bg-muted/70 px-3 py-2 text-xs text-muted-foreground dark:bg-navy/60">
+          <MapPin className="size-3.5 text-brand dark:text-[#6b8eff]" /> عەینکاوە، گەڕەکی ١٢٠، هەولێر
+        </p>
+      </div>
+
+      <div className="absolute -start-6 -bottom-6 hidden rounded-2xl border border-border/80 bg-card px-4 py-3 text-card-foreground shadow-xl shadow-navy/10 sm:block dark:border-white/10 dark:bg-navy-800 dark:shadow-black/40">
+        <p className="text-xs text-muted-foreground">کاتی ناوەندیی گەیشتن</p>
+        <p className="text-lg font-bold text-foreground">
+          <span className="text-brand dark:text-[#6b8eff]">١٥</span> خولەک
+        </p>
+      </div>
+    </div>
+  );
+}
+
+async function HeroStats() {
+  const stats = await getPlatformStats();
+  const items = [
+    { value: stats.completedJobs, suffix: "+", label: "کاری تەواوکراو" },
+    { value: stats.technicians, suffix: "", label: "تەکنیکاری چالاک" },
+    { value: stats.averageRating, suffix: "", label: "ناوەندی هەڵسەنگاندن", decimals: 1 },
+    { value: stats.cities, suffix: "", label: "شار" },
+  ];
+  return (
+    <dl className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
+      {items.map((item) => (
+        <div
+          key={item.label}
+          className="flex flex-col-reverse rounded-2xl border border-border/70 bg-card/80 px-5 py-6 text-center shadow-sm backdrop-blur-sm transition-colors hover:border-brand/30 dark:border-white/10 dark:bg-navy-800/60"
+        >
+          <dt className="mt-1.5 text-sm font-medium text-muted-foreground">{item.label}</dt>
+          <dd className="text-3xl font-bold text-foreground">
+            <CountUp to={item.value} decimals={item.decimals} separator="," suffix={item.suffix} kurdishDigits />
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+function HeroStatsSkeleton() {
+  return (
+    <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
+      {Array.from({ length: 4 }, (_, i) => (
+        <div
+          key={i}
+          className="grid justify-items-center gap-2 rounded-2xl border border-border/70 bg-card/80 px-5 py-6 dark:border-white/10 dark:bg-navy-800/60"
+        >
+          <Skeleton className="h-8 w-20" />
+          <Skeleton className="h-4 w-24" />
+        </div>
+      ))}
+    </div>
+  );
+}

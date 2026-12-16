@@ -1,0 +1,62 @@
+import type { Metadata, Viewport } from "next";
+import { ClerkProvider } from "@clerk/nextjs";
+import { fontSirwan } from "@/public/fonts";
+import { DirectionProvider } from "@/components/ui/direction";
+import { Toaster } from "@/components/ui/sonner";
+import { KurdishValidityProvider } from "@/components/shared/kurdish-validity";
+import { ThemeProvider } from "@/components/shared/theme-provider";
+import { kuLocalization } from "@/lib/clerk-localization";
+import { APP_NAME, APP_TAGLINE } from "@/lib/constants";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  title: {
+    default: `${APP_NAME} | ناردنی تەکنیکار و خزمەتگوزاریی مەیدانیی دەستبەجێ`,
+    template: `%s | ${APP_NAME}`,
+  },
+  description: APP_TAGLINE,
+};
+
+export const viewport: Viewport = {
+  themeColor: "#2952CC",
+};
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
+  return (
+    <html lang="ckb" dir="rtl" data-scroll-behavior="smooth" suppressHydrationWarning className={`${fontSirwan.variable} h-full antialiased`}>
+      <body className="flex min-h-full flex-col">
+        <ClerkProvider
+          localization={kuLocalization}
+          signInUrl="/login"
+          signUpUrl="/register"
+          signInFallbackRedirectUrl="/dashboard"
+          signUpFallbackRedirectUrl="/onboarding"
+          appearance={{
+            cssLayerName: "clerk",
+            variables: {
+              colorPrimary: "#2952CC",
+              colorForeground: "#0A192F",
+              colorMutedForeground: "#64748b",
+              colorBackground: "#ffffff",
+              colorInput: "#f8fafc",
+              colorInputForeground: "#0A192F",
+              colorBorder: "#e2e8f0",
+              colorRing: "#2952CC",
+              borderRadius: "0.75rem",
+              fontFamily: "var(--font-sirwan), ui-sans-serif, system-ui, sans-serif",
+              fontSize: "0.95rem",
+            },
+          }}
+        >
+          <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
+            <DirectionProvider dir="rtl">
+              <KurdishValidityProvider />
+              {children}
+              <Toaster position="top-center" dir="rtl" richColors closeButton />
+            </DirectionProvider>
+          </ThemeProvider>
+        </ClerkProvider>
+      </body>
+    </html>
+  );
+}
