@@ -22,9 +22,13 @@ export default function OnboardingPage({ searchParams }: PageProps<"/onboarding"
 }
 
 async function OnboardingContent({ searchParams }: Pick<PageProps<"/onboarding">, "searchParams">) {
-  const next = safeNextPath(firstParam((await searchParams).redirect_url)) ?? undefined;
-  const { clerkId, user } = await getAuthState();
+  const params = await searchParams;
+  const next = safeNextPath(firstParam(params.redirect_url)) ?? undefined;
+  const defaultRole = firstParam(params.role) === "technician" ? "TECHNICIAN" : "CUSTOMER";
+
+  const { clerkId, user, blocked } = await getAuthState();
   if (!clerkId) redirect("/login");
+  if (blocked) redirect("/?blocked=1");
   if (user) redirect(next ?? dashboardPathFor(user.role));
 
   const [clerkUser, categories] = await Promise.all([currentUser(), getCategories()]);
@@ -35,6 +39,7 @@ async function OnboardingContent({ searchParams }: Pick<PageProps<"/onboarding">
     <OnboardingForm
       email={email}
       defaultName={name || undefined}
+      defaultRole={defaultRole}
       next={next}
       categories={categories.map(({ slug, nameKu, iconName }) => ({ slug, nameKu, iconName }))}
     />

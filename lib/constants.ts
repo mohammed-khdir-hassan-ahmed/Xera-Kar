@@ -9,7 +9,7 @@ export const UTC_OFFSET_HOURS = 3;
 export const ROLE_LABELS: Record<UserRole, string> = {
   CUSTOMER: "کڕیار",
   TECHNICIAN: "تەکنیکار",
-  ADMIN: "بەڕێوەبەر",
+  ADMIN: "سوپەر ئەدمین",
 };
 
 export function dashboardPathFor(role: UserRole) {
@@ -98,8 +98,18 @@ export const ACTIVE_STATUSES: BookingStatus[] = ["ACCEPTED", "ON_THE_WAY", "IN_P
 
 export const URGENCY_META: Record<UrgencyLevel, { label: string; hint: string }> = {
   NORMAL: { label: "ئاسایی", hint: "بەروار و کاتێکی گونجاو دیاری بکە" },
-  EMERGENCY: { label: "فریاگوزاری", hint: "بە زووترین کات، لە ماوەی ١ کاتژمێردا" },
+  EMERGENCY: { label: "فریاگوزاری", hint: "بە زووترین کات، لە ماوەی 1 کاتژمێردا" },
 };
+
+export const TECHNICIAN_SORT_OPTIONS = [
+  { value: "recommended", label: "پێشنیارکراو" },
+  { value: "rating", label: "بەرزترین هەڵسەنگاندن" },
+  { value: "jobs", label: "زۆرترین کاری تەواوکراو" },
+  { value: "fee_asc", label: "کەمترین نرخی پشکنین" },
+  { value: "experience", label: "زۆرترین ئەزموون" },
+] as const;
+
+export type TechnicianSort = (typeof TECHNICIAN_SORT_OPTIONS)[number]["value"];
 
 /** Cache tags used with `'use cache'` + `updateTag()`. */
 export const CACHE_TAGS = {

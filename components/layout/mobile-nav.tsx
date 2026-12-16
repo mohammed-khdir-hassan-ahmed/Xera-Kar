@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Menu } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { MAIN_NAV } from "@/components/layout/nav-config";
 import { NavLinks } from "@/components/layout/nav-links";
 import { Logo } from "@/components/shared/logo";
@@ -17,7 +17,7 @@ export function MobileNav() {
         <Button
           variant="outline"
           size="icon"
-          className="size-10 rounded-full border-border/80 bg-card/85 shadow-xs backdrop-blur-md md:hidden dark:border-white/10 dark:bg-navy-800/85"
+          className="size-10 rounded-full border-border/80 bg-white/90 shadow-xs backdrop-blur-md md:hidden dark:border-white/12 dark:bg-zinc-950/90"
           aria-label="کردنەوەی مێنیو"
         >
           <Menu className="size-5" />
@@ -26,11 +26,10 @@ export function MobileNav() {
       {/* In RTL the menu slides in from the right (start) edge */}
       <SheetContent side="right" className="w-80 gap-0">
         <SheetHeader className="border-b">
-          <SheetTitle asChild>
-            <div>
-              <Logo />
-            </div>
+          <SheetTitle className="text-start">
+            <Logo />
           </SheetTitle>
+          <SheetDescription className="sr-only">مێنیوی گەڕان لە بەشەکانی خێراکار</SheetDescription>
         </SheetHeader>
         <NavLinks
           items={MAIN_NAV}
@@ -39,12 +38,9 @@ export function MobileNav() {
           linkClassName="rounded-xl px-3.5 py-2.5 text-base font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           activeClassName="bg-brand text-white hover:bg-brand hover:text-white"
         />
-        <div className="mt-auto grid gap-2 border-t p-4">
-          <Button asChild variant="outline" size="xl" onClick={() => setOpen(false)}>
-            <Link href="/login">چوونەژوورەوە</Link>
-          </Button>
+        <div className="mt-auto grid border-t p-4">
           <Button asChild size="xl" onClick={() => setOpen(false)}>
-            <Link href="/register">تۆماربوون</Link>
+            <Link href="/login">چوونەژوورەوە</Link>
           </Button>
         </div>
       </SheetContent>

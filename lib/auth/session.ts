@@ -15,6 +15,17 @@ import type { SessionUser, UserRole } from "@/lib/types";
  * bookings — and is linked to the Clerk account through `users.clerk_id`.
  */
 
+export function isSuperAdminEmail(email: string): boolean {
+  const raw = process.env.SUPER_ADMIN_EMAILS ?? "";
+  if (!raw.trim()) return false;
+  const target = email.trim().toLowerCase();
+  return raw
+    .split(",")
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean)
+    .includes(target);
+}
+
 const userColumns = {
   id: users.id,
   fullName: users.fullName,
@@ -28,8 +39,10 @@ const userColumns = {
 export interface AuthState {
   /** Clerk user id, or null when signed out. */
   clerkId: string | null;
-  /** App user, or null when signed out / not onboarded yet. */
+  /** App user, or null when signed out / not onboarded yet / blocked. */
   user: SessionUser | null;
+  /** True when the app account exists but was blocked by Super Admin. */
+  blocked?: boolean;
 }
 
 /**
@@ -42,20 +55,37 @@ export const getAuthState = cache(async (): Promise<AuthState> => {
 
   let [row] = await db.select(userColumns).from(users).where(eq(users.clerkId, userId)).limit(1);
 
-  // First sign-in with Clerk: link to an existing account with the same *verified* email.
+  // First sign-in with Clerk: link to an existing account with the same *verified* email
+  // (this also auto-links technicians pre-created by Super Admin when they first log in!).
   if (!row) {
     const clerkUser = await currentUser();
     const primary = clerkUser?.emailAddresses.find((e) => e.id === clerkUser.primaryEmailAddressId);
     if (primary && primary.verification?.status === "verified") {
       [row] = await db
         .update(users)
-        .set({ clerkId: userId, emailVerifiedAt: sql`coalesce(${users.emailVerifiedAt}, now())` })
+        .set({
+          clerkId: userId,
+          emailVerifiedAt: sql`coalesce(${users.emailVerifiedAt}, now())`,
+          avatarUrl: sql`coalesce(${users.avatarUrl}, ${clerkUser?.hasImage ? clerkUser.imageUrl : null})`,
+        })
         .where(and(sql`lower(${users.email}) = ${primary.emailAddress.toLowerCase()}`, isNull(users.clerkId)))
         .returning(userColumns);
     }
   }
 
-  if (!row || !row.isActive) return { clerkId: userId, user: null };
+  if (!row) return { clerkId: userId, user: null };
+  if (!row.isActive) return { clerkId: userId, user: null, blocked: true };
+
+  // Auto-promote configured Super Admin emails if needed.
+  if (row.role !== "ADMIN" && isSuperAdminEmail(row.email)) {
+    const [promoted] = await db
+      .update(users)
+      .set({ role: "ADMIN" })
+      .where(eq(users.id, row.id))
+      .returning(userColumns);
+    if (promoted) row = promoted;
+  }
+
   const { isActive: _isActive, ...user } = row;
   void _isActive;
   return { clerkId: userId, user };
@@ -68,13 +98,14 @@ export async function getCurrentUser(): Promise<SessionUser | null> {
 
 /**
  * Require a signed-in, onboarded user (optionally with one of `roles`).
- * - Signed out           -> /login?redirect_url=<returnTo>
+ * - Signed out            -> /login?redirect_url=<returnTo>
  * - Signed in, no profile -> /onboarding
- * - Wrong role           -> that user's own dashboard
+ * - Wrong role            -> that user's own dashboard
  */
 export async function requireUser(roles?: UserRole[], returnTo = "/dashboard"): Promise<SessionUser> {
-  const { clerkId, user } = await getAuthState();
+  const { clerkId, user, blocked } = await getAuthState();
   if (!clerkId) redirect(`/login?redirect_url=${encodeURIComponent(returnTo)}`);
+  if (blocked) redirect("/?blocked=1");
   if (!user) redirect(`/onboarding?redirect_url=${encodeURIComponent(returnTo)}`);
   if (roles && !roles.includes(user.role)) redirect(dashboardPathFor(user.role));
   return user;

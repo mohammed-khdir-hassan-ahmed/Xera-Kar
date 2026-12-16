@@ -1,0 +1,142 @@
+"use client";
+
+import { AlertCircle, ClipboardList, HardHat, LayoutGrid, Users, Wrench } from "lucide-react";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { BookingsManager } from "@/components/dashboard/admin/bookings-manager";
+import { CategoriesManager } from "@/components/dashboard/admin/categories-manager";
+import { ServicesManager } from "@/components/dashboard/admin/services-manager";
+import { TechniciansManager } from "@/components/dashboard/admin/technicians-manager";
+import { UsersManager } from "@/components/dashboard/admin/users-manager";
+import type { AdminCategoryRow, AdminServiceRow, AdminTechnicianRow, AdminUserRow } from "@/lib/data/admin";
+import type { BookingStatus, BookingView } from "@/lib/types";
+import { cn } from "@/lib/utils";
+
+type AdminTab = "categories" | "services" | "technicians" | "bookings" | "users";
+
+interface AdminPanelProps {
+  currentAdminId: string;
+  categories: AdminCategoryRow[];
+  services: AdminServiceRow[];
+  technicians: AdminTechnicianRow[];
+  users: AdminUserRow[];
+  bookings: BookingView[];
+  bookingCounts: Record<BookingStatus, number>;
+}
+
+export function AdminPanel({
+  currentAdminId,
+  categories,
+  services,
+  technicians,
+  users,
+  bookings,
+  bookingCounts,
+}: AdminPanelProps) {
+  const [tab, setTab] = useState<AdminTab>("categories");
+
+  const unverifiedTechs = technicians.filter((t) => !t.isVerified).length;
+  const pendingBookings = bookingCounts.PENDING ?? 0;
+
+  const tabs: {
+    value: AdminTab;
+    label: string;
+    icon: React.ComponentType<{ className?: string }>;
+    count: number;
+    alertCount?: number;
+  }[] = [
+    { value: "categories", label: "پسپۆڕییەکان", icon: LayoutGrid, count: categories.length },
+    { value: "services", label: "خزمەتگوزاری و نرخ", icon: Wrench, count: services.length },
+    { value: "technicians", label: "وەستاکان", icon: HardHat, count: technicians.length, alertCount: unverifiedTechs },
+    { value: "bookings", label: "داواکارییەکان", icon: ClipboardList, count: bookings.length, alertCount: pendingBookings },
+    { value: "users", label: "بەکارهێنەران", icon: Users, count: users.length },
+  ];
+
+  return (
+    <div className="grid gap-6">
+      {(unverifiedTechs > 0 || pendingBookings > 0) && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-brand/25 bg-brand/6 px-5 py-3.5 text-sm dark:border-brand/35 dark:bg-brand/15">
+          <div className="flex items-center gap-2.5 text-foreground">
+            <AlertCircle className="size-4.5 shrink-0 text-brand dark:text-[#7da0ff]" />
+            <p className="font-medium tabular-nums">
+              {unverifiedTechs > 0 && (
+                <span>
+                  <strong className="font-bold">{unverifiedTechs}</strong> وەستا چاوەڕێی پشتڕاستکردنەوەن
+                </span>
+              )}
+              {unverifiedTechs > 0 && pendingBookings > 0 && " · "}
+              {pendingBookings > 0 && (
+                <span>
+                  <strong className="font-bold">{pendingBookings}</strong> داواکاری لە چاوەڕوانیدان
+                </span>
+              )}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {unverifiedTechs > 0 && (
+              <Button size="sm" variant="outline" onClick={() => setTab("technicians")} className="h-8 rounded-full text-xs">
+                پێداچوونەوەی وەستاکان
+              </Button>
+            )}
+            {pendingBookings > 0 && (
+              <Button size="sm" onClick={() => setTab("bookings")} className="h-8 rounded-full text-xs">
+                بینینی داواکارییەکان
+              </Button>
+            )}
+          </div>
+        </div>
+      )}
+
+      <Tabs value={tab} onValueChange={(v) => setTab(v as AdminTab)} dir="rtl" className="grid gap-6">
+        <div className="rounded-3xl border border-border/80 bg-white p-2 dark:border-white/12 dark:bg-zinc-950">
+          <TabsList className="no-scrollbar h-auto! w-full justify-start gap-1 overflow-x-auto rounded-2xl bg-muted/60 p-1.5 dark:bg-zinc-900">
+            {tabs.map((item) => {
+              const Icon = item.icon;
+              return (
+                <TabsTrigger
+                  key={item.value}
+                  value={item.value}
+                  className="h-10 flex-none gap-2 rounded-xl px-4 text-sm font-semibold data-[state=active]:bg-white data-[state=active]:text-foreground data-[state=active]:shadow-xs dark:data-[state=active]:bg-zinc-950"
+                >
+                  <Icon className="size-4 text-brand dark:text-[#7da0ff]" />
+                  <span>{item.label}</span>
+                  <span
+                    className={cn(
+                      "rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums",
+                      item.alertCount
+                        ? "bg-brand text-white"
+                        : "bg-background/80 text-muted-foreground dark:bg-zinc-800",
+                    )}
+                  >
+                    {item.alertCount ? `${item.count} · ${item.alertCount}!` : item.count}
+                  </span>
+                </TabsTrigger>
+              );
+            })}
+          </TabsList>
+        </div>
+
+        <TabsContent value="categories" className="mt-0">
+          <CategoriesManager categories={categories} />
+        </TabsContent>
+
+        <TabsContent value="services" className="mt-0">
+          <ServicesManager services={services} categories={categories} />
+        </TabsContent>
+
+        <TabsContent value="technicians" className="mt-0">
+          <TechniciansManager technicians={technicians} categories={categories} services={services} />
+        </TabsContent>
+
+        <TabsContent value="bookings" className="mt-0">
+          <BookingsManager bookings={bookings} bookingCounts={bookingCounts} technicians={technicians} />
+        </TabsContent>
+
+        <TabsContent value="users" className="mt-0">
+          <UsersManager users={users} currentAdminId={currentAdminId} />
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+}

@@ -14,10 +14,10 @@ interface RevealProps {
 
 /**
  * Lightweight scroll reveal (opacity + translate only, GPU-friendly).
- * Animates once when ~15% of the element enters the viewport. With
- * `reducedMotion="user"`, movement is dropped for users who prefer reduced motion.
+ * Uses `amount: "some"` and a generous `margin` so tall cards on small mobile
+ * screens never get stuck at `opacity: 0` waiting for 15% intersection.
  */
-export function Reveal({ children, className, delay = 0, y = 16, as = "div" }: RevealProps) {
+export function Reveal({ children, className, delay = 0, y = 12, as = "div" }: RevealProps) {
   const Component = motion[as];
   return (
     <MotionConfig reducedMotion="user">
@@ -25,8 +25,8 @@ export function Reveal({ children, className, delay = 0, y = 16, as = "div" }: R
         className={className}
         initial={{ opacity: 0, y }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.15 }}
-        transition={{ duration: 0.45, delay, ease: [0.22, 1, 0.36, 1] }}
+        viewport={{ once: true, amount: "some", margin: "0px 0px -20px 0px" }}
+        transition={{ duration: 0.35, delay, ease: [0.22, 1, 0.36, 1] }}
       >
         {children}
       </Component>

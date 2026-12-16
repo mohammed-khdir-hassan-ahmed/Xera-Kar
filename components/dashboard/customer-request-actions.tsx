@@ -59,9 +59,9 @@ export function CustomerRequestActions({ booking }: { booking: BookingView }) {
         </DialogTrigger>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-navy">
+            <DialogTitle className="flex items-center gap-2 text-foreground">
               بەدواداچوونی داواکاری
-              <span dir="ltr" className="font-mono text-sm text-muted-foreground">
+              <span dir="ltr" className="font-mono text-sm text-muted-foreground tabular-nums">
                 #{booking.bookingCode}
               </span>
             </DialogTitle>
@@ -80,7 +80,7 @@ export function CustomerRequestActions({ booking }: { booking: BookingView }) {
                 <UserAvatar name={booking.technician.fullName} src={booking.technician.avatarUrl} />
                 <div className="flex-1">
                   <p className="text-xs text-muted-foreground">تەکنیکاری دیاریکراو</p>
-                  <p className="font-bold text-navy">{booking.technician.fullName}</p>
+                  <p className="font-bold text-foreground">{booking.technician.fullName}</p>
                 </div>
                 {booking.status !== "PENDING" && (
                   <Button asChild variant="outline" size="lg">
@@ -175,13 +175,13 @@ function ReviewDialog({ booking }: { booking: BookingView }) {
                 <Star
                   className={cn(
                     "size-9 transition-colors",
-                    value <= (hover || rating) ? "fill-brand text-brand" : "fill-muted text-muted",
+                    value <= (hover || rating) ? "fill-amber-400 text-amber-400" : "fill-muted text-muted",
                   )}
                 />
               </button>
             ))}
           </div>
-          <span className="h-5 text-sm font-medium text-brand-700">{labels[hover || rating]}</span>
+          <span className="h-5 text-sm font-semibold text-brand dark:text-[#7da0ff]">{labels[hover || rating]}</span>
         </div>
 
         <div className="grid gap-2">

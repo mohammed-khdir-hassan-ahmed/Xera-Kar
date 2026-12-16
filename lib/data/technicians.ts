@@ -2,7 +2,7 @@ import "server-only";
 
 import { and, asc, desc, eq, inArray, sql, type SQL } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
-import { CACHE_TAGS } from "@/lib/constants";
+import { CACHE_TAGS, type TechnicianSort } from "@/lib/constants";
 import { db } from "@/lib/db";
 import { serviceCategories, services, technicianProfiles, technicianServices, users } from "@/lib/db/schema";
 import type { CategoryRef, TechnicianView } from "@/lib/types";
@@ -90,10 +90,14 @@ async function loadTechnicians(conditions: SQL[], limit = 60): Promise<Technicia
 /* Public, cached queries (verified technicians only)                  */
 /* ------------------------------------------------------------------ */
 
+export type { TechnicianSort };
+
 export interface TechnicianFilters {
   category?: string;
   city?: string;
   onlyAvailable?: boolean;
+  query?: string;
+  sort?: TechnicianSort;
   limit?: number;
 }
 
@@ -113,7 +117,33 @@ export async function getTechnicians(filters: TechnicianFilters = {}): Promise<T
       where ts.technician_id = ${technicianProfiles.id} and s.is_active and c.slug = ${filters.category}
     )`);
   }
-  return loadTechnicians(conditions, filters.limit);
+  const items = await loadTechnicians(conditions, filters.limit);
+
+  const q = filters.query?.trim().toLowerCase();
+  const filtered = q
+    ? items.filter(
+        (t) =>
+          t.fullName.toLowerCase().includes(q) ||
+          t.city.toLowerCase().includes(q) ||
+          (t.bio?.toLowerCase().includes(q) ?? false) ||
+          t.serviceArea.some((a) => a.toLowerCase().includes(q)) ||
+          t.categories.some((c) => c.nameKu.toLowerCase().includes(q)) ||
+          t.services.some((s) => s.titleKu.toLowerCase().includes(q)),
+      )
+    : items;
+
+  switch (filters.sort) {
+    case "rating":
+      return [...filtered].sort((a, b) => b.averageRating - a.averageRating || b.totalReviews - a.totalReviews);
+    case "jobs":
+      return [...filtered].sort((a, b) => b.completedJobsCount - a.completedJobsCount);
+    case "fee_asc":
+      return [...filtered].sort((a, b) => a.baseVisitFee - b.baseVisitFee);
+    case "experience":
+      return [...filtered].sort((a, b) => b.yearsOfExperience - a.yearsOfExperience);
+    default:
+      return filtered;
+  }
 }
 
 export async function getFeaturedTechnicians(limit = 4): Promise<TechnicianView[]> {

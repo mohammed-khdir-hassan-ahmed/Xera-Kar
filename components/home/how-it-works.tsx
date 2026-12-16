@@ -39,7 +39,7 @@ export function HowItWorks() {
             as="li"
             key={step.title}
             delay={index * 0.1}
-            className="relative flex flex-col items-center gap-4 rounded-3xl border border-border/60 bg-card/60 p-6 text-center shadow-xs backdrop-blur-sm transition-colors hover:border-brand/30 dark:border-white/8 dark:bg-navy-800/50"
+            className="relative flex flex-col items-center gap-4 rounded-3xl border border-border/70 bg-white p-6 text-center shadow-xs transition-colors hover:border-brand/30 dark:border-white/12 dark:bg-zinc-950"
           >
             <span className="relative grid size-20 place-items-center rounded-3xl bg-brand/10 text-brand shadow-sm ring-1 ring-brand/20 dark:bg-brand/20 dark:text-[#7da0ff] dark:ring-brand/30">
               <step.icon className="size-8" />

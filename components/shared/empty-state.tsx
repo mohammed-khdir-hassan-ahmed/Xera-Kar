@@ -14,15 +14,15 @@ export function EmptyState({ title, description, icon: Icon = Inbox, action, cla
   return (
     <div
       className={cn(
-        "flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed bg-card px-6 py-12 text-center",
+        "flex flex-col items-center justify-center gap-3 rounded-3xl border border-dashed border-border/80 bg-white px-6 py-12 text-center dark:border-white/15 dark:bg-zinc-950",
         className,
       )}
     >
-      <span className="grid size-12 place-items-center rounded-full bg-muted text-muted-foreground">
+      <span className="grid size-12 place-items-center rounded-full bg-muted text-muted-foreground dark:bg-zinc-900">
         <Icon className="size-6" />
       </span>
       <div className="space-y-1">
-        <p className="font-bold text-navy">{title}</p>
+        <p className="font-bold text-foreground">{title}</p>
         {description && <p className="text-sm text-muted-foreground">{description}</p>}
       </div>
       {action}

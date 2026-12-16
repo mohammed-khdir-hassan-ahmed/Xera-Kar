@@ -1,39 +1,53 @@
 /**
  * Deterministic formatting helpers.
- * We avoid locale-dependent `Intl` output for Kurdish so that server and
- * browser always render identical strings (no hydration mismatches).
+ * All numbers, prices, ratings and dates use crisp Western / English digits (0-9)
+ * with `tabular-nums`-friendly grouping so server and browser always match.
  */
 import { CURRENCY_LABELS, UTC_OFFSET_HOURS } from "@/lib/constants";
 import type { Currency } from "@/lib/types";
 
-const KU_DIGITS = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
+const EASTERN_TO_WESTERN: Record<string, string> = {
+  "٠": "0",
+  "١": "1",
+  "٢": "2",
+  "٣": "3",
+  "٤": "4",
+  "٥": "5",
+  "٦": "6",
+  "٧": "7",
+  "٨": "8",
+  "٩": "9",
+};
 
-/** Convert western digits in a string to Eastern Arabic (Kurdish) digits. */
-export function toKuDigits(value: string | number): string {
-  return String(value).replace(/\d/g, (d) => KU_DIGITS[Number(d)]);
+/** Normalize any digits to crisp English / Western digits (0-9). */
+export function toEnDigits(value: string | number): string {
+  return String(value).replace(/[٠-٩]/g, (d) => EASTERN_TO_WESTERN[d] ?? d);
 }
 
-function group(amount: number) {
+/** Kept as an alias so existing callers output English digits cleanly. */
+export const toKuDigits = toEnDigits;
+
+export function formatNumber(amount: number): string {
   return Math.round(amount)
     .toString()
     .replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 }
 
-/** 25000 -> "٢٥,٠٠٠ د.ع" ; 30 USD -> "$٣٠" */
+/** 25000 -> "25,000 د.ع" ; 30 USD -> "$30" */
 export function formatPrice(amount: number, currency: Currency = "IQD"): string {
-  const n = toKuDigits(group(amount));
+  const n = formatNumber(amount);
   return currency === "USD" ? `${CURRENCY_LABELS.USD}${n}` : `${n} ${CURRENCY_LABELS.IQD}`;
 }
 
 export function formatPriceRange(from: number, to?: number | null, currency: Currency = "IQD"): string {
   if (!to || to === from) return formatPrice(from, currency);
   if (currency === "USD") return `${formatPrice(from, currency)} - ${formatPrice(to, currency)}`;
-  return `${toKuDigits(group(from))} - ${formatPrice(to, currency)}`;
+  return `${formatNumber(from)} - ${formatPrice(to, currency)}`;
 }
 
-/** 4.85 -> "٤.٩" */
+/** 4.85 -> "4.9" */
 export function formatRating(rating: number): string {
-  return toKuDigits(rating.toFixed(1));
+  return rating.toFixed(1);
 }
 
 /** Shift a timestamp to Kurdistan local time (UTC+3) and split it. */
@@ -46,15 +60,15 @@ function localParts(iso: string) {
   };
 }
 
-/** ISO timestamp -> "١٥/١٢/٢٠٢٦" (Kurdistan local date) */
+/** ISO timestamp -> "15/12/2026" (Kurdistan local date) */
 export function formatDate(iso: string): string {
-  return toKuDigits(localParts(iso).date);
+  return localParts(iso).date;
 }
 
-/** ISO timestamp -> "١٥/١٢/٢٠٢٦ - ١٤:٣٠" (Kurdistan local time) */
+/** ISO timestamp -> "15/12/2026 · 14:30" (Kurdistan local time) */
 export function formatDateTime(iso: string): string {
   const { date, time } = localParts(iso);
-  return toKuDigits(`${date} - ${time}`);
+  return `${date} · ${time}`;
 }
 
 /** Build a UTC Date from a local (UTC+3) date "YYYY-MM-DD" and time "HH:mm". */

@@ -122,25 +122,53 @@ export async function createBookingAction(_prev: BookingState, formData: FormDat
   }
 
   // Who should be notified about the new request?
-  const notifyUserIds = technician
-    ? [technician.userId]
-    : (
-        await db
-          .select({ userId: technicianProfiles.userId })
-          .from(technicianProfiles)
-          .innerJoin(technicianServices, eq(technicianServices.technicianId, technicianProfiles.id))
-          .innerJoin(users, eq(users.id, technicianProfiles.userId))
-          .where(
-            and(
-              eq(technicianServices.serviceId, service.id),
-              eq(technicianProfiles.city, city),
-              eq(technicianProfiles.isVerified, true),
-              eq(technicianProfiles.isAvailable, true),
-              eq(users.isActive, true),
-            ),
-          )
-          .limit(25)
-      ).map((r) => r.userId);
+  let notifyTechUserIds: string[];
+  if (technician) {
+    notifyTechUserIds = [technician.userId];
+  } else {
+    const availableTechs = await db
+      .select({ userId: technicianProfiles.userId })
+      .from(technicianProfiles)
+      .innerJoin(technicianServices, eq(technicianServices.technicianId, technicianProfiles.id))
+      .innerJoin(users, eq(users.id, technicianProfiles.userId))
+      .where(
+        and(
+          eq(technicianServices.serviceId, service.id),
+          eq(technicianProfiles.city, city),
+          eq(technicianProfiles.isVerified, true),
+          eq(technicianProfiles.isAvailable, true),
+          eq(users.isActive, true),
+        ),
+      )
+      .limit(25);
+
+    if (availableTechs.length > 0) {
+      notifyTechUserIds = availableTechs.map((r) => r.userId);
+    } else {
+      // Fallback: notify verified technicians in that city even if marked busy, so no request is missed.
+      const anyCityTechs = await db
+        .select({ userId: technicianProfiles.userId })
+        .from(technicianProfiles)
+        .innerJoin(technicianServices, eq(technicianServices.technicianId, technicianProfiles.id))
+        .innerJoin(users, eq(users.id, technicianProfiles.userId))
+        .where(
+          and(
+            eq(technicianServices.serviceId, service.id),
+            eq(technicianProfiles.city, city),
+            eq(technicianProfiles.isVerified, true),
+            eq(users.isActive, true),
+          ),
+        )
+        .limit(25);
+      notifyTechUserIds = anyCityTechs.map((r) => r.userId);
+    }
+  }
+
+  // Also notify Super Admins about new incoming bookings so they can monitor & dispatch.
+  const adminRows = await db
+    .select({ id: users.id })
+    .from(users)
+    .where(and(eq(users.role, "ADMIN"), eq(users.isActive, true)));
 
   const bookingId = randomUUID();
   queries.push(
@@ -160,18 +188,27 @@ export async function createBookingAction(_prev: BookingState, formData: FormDat
       .returning({ bookingCode: bookings.bookingCode }),
     db.insert(bookingStatusLogs).values({ bookingId, status: "PENDING", changedByUserId: user.id, note: "داواکاری نێردرا" }),
   );
-  if (notifyUserIds.length) {
-    const emergency = data.urgencyLevel === "EMERGENCY";
-    queries.push(
-      db.insert(notifications).values(
-        notifyUserIds.map((userId) => ({
-          userId,
-          titleKu: emergency ? "داواکاریی فریاگوزاریی نوێ" : "داواکاریی نوێ",
-          messageKu: `${user.fullName} داوای «${service.titleKu}»ی کردووە لە ${city}.`,
-          linkUrl: "/dashboard/technician",
-        })),
-      ),
-    );
+
+  const emergency = data.urgencyLevel === "EMERGENCY";
+  const notifRows = [
+    ...notifyTechUserIds.map((userId) => ({
+      userId,
+      titleKu: emergency ? "داواکاریی فریاگوزاریی نوێ" : "داواکاریی نوێ بۆ تۆ",
+      messageKu: `${user.fullName} داوای «${service.titleKu}»ی کردووە لە ${city}.`,
+      linkUrl: "/dashboard/technician",
+    })),
+    ...adminRows
+      .filter((a) => !notifyTechUserIds.includes(a.id))
+      .map((a) => ({
+        userId: a.id,
+        titleKu: emergency ? "داواکاریی فریاگوزاریی نوێ لە سیستەم" : "داواکارییەکی نوێ تۆمار کرا",
+        messageKu: `${user.fullName} داوای «${service.titleKu}»ی کرد لە ${city}.`,
+        linkUrl: "/dashboard/admin",
+      })),
+  ];
+
+  if (notifRows.length > 0) {
+    queries.push(db.insert(notifications).values(notifRows));
   }
 
   const results = (await db.batch(queries as Batch)) as unknown[];

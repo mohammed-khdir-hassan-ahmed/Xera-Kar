@@ -21,14 +21,15 @@ const selectClass = cn(authInputClass, "h-12! w-full data-placeholder:text-slate
 interface OnboardingFormProps {
   email: string;
   defaultName?: string;
+  defaultRole?: "CUSTOMER" | "TECHNICIAN";
   categories: CategoryRef[];
   next?: string;
 }
 
 /** One-time profile step after signing up with Clerk. */
-export function OnboardingForm({ email, defaultName, categories, next }: OnboardingFormProps) {
+export function OnboardingForm({ email, defaultName, defaultRole = "CUSTOMER", categories, next }: OnboardingFormProps) {
   const { state, onSubmit, pending, errors } = useFormAction(completeOnboardingAction, initialState);
-  const [role, setRole] = useState<"CUSTOMER" | "TECHNICIAN">((state.values?.role as "TECHNICIAN") ?? "CUSTOMER");
+  const [role, setRole] = useState<"CUSTOMER" | "TECHNICIAN">((state.values?.role as "TECHNICIAN") ?? defaultRole);
   const [city, setCity] = useState(state.values?.city ?? "");
   const [categorySlug, setCategorySlug] = useState(state.values?.categorySlug ?? "");
 

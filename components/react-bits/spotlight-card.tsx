@@ -134,6 +134,10 @@ const SpotlightCard = ({
     if (!root || !light || !noise || !edge) return undefined;
 
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    // Skip continuous pointer-tracking spotlight gradients on touch / coarse-pointer mobile devices
+    // so mobile browsers scroll smoothly at 60/120fps without main-thread / GPU stalls.
+    const coarse = window.matchMedia?.('(pointer: coarse)').matches ?? false;
+    if (coarse && !settingsRef.current.ambient) return undefined;
     const state = { x: 0, y: 0, presence: 0, flare: 0, time: Math.random() * 60, pressed: false, visible: true };
     const pointer = { x: 0, y: 0, active: false };
     const drawn = { light: '', edge: '', noise: '' };

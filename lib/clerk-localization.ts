@@ -48,8 +48,8 @@ export const kuLocalization: LocalizationResource = {
       actionLink: "ڕێگایەکی تر بەکاربهێنە",
     },
     emailCode: {
-      title: "ئیمەیڵەکەت بپشکنە",
-      subtitle: "بۆ بەردەوامبوون بۆ خێراکار",
+      title: "پشتڕاستکردنەوەی ئیمەیڵ",
+      subtitle: "کۆدێکی 6 ژمارەییمان نارد بۆ ئیمەیڵەکەت",
       formTitle: "کۆدی پشتڕاستکردنەوە",
       resendButton: "کۆدت پێنەگەیشت؟ دووبارە بینێرەوە",
     },
@@ -91,10 +91,10 @@ export const kuLocalization: LocalizationResource = {
       actionLink: "چوونەژوورەوە",
     },
     emailCode: {
-      title: "ئیمەیڵەکەت پشتڕاست بکەرەوە",
-      subtitle: "کۆدی ناردراو بۆ ئیمەیڵەکەت بنووسە",
+      title: "پشتڕاستکردنەوەی ئیمەیڵ",
+      subtitle: "کۆدێکی 6 ژمارەییمان نارد بۆ ئیمەیڵەکەت",
       formTitle: "کۆدی پشتڕاستکردنەوە",
-      formSubtitle: "کۆدی ناردراو بۆ ئیمەیڵەکەت بنووسە",
+      formSubtitle: "",
       resendButton: "کۆدت پێنەگەیشت؟ دووبارە بینێرەوە",
     },
     continue: {

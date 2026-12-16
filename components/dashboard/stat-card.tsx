@@ -9,25 +9,32 @@ export interface StatCardProps {
   label: string;
   value: number;
   icon: LucideIcon;
-  /** Tailwind classes for the icon chip, e.g. "bg-amber-50 text-amber-600". */
+  /** Tailwind classes for the icon chip. */
   tone?: string;
   suffix?: string;
   hint?: string;
 }
 
-export function StatCard({ label, value, icon: Icon, tone = "bg-navy-50 text-navy", suffix, hint }: StatCardProps) {
+export function StatCard({
+  label,
+  value,
+  icon: Icon,
+  tone = "bg-brand/10 text-brand dark:bg-brand/20 dark:text-[#7da0ff]",
+  suffix,
+  hint,
+}: StatCardProps) {
   return (
-    <Card className="flex-row items-center gap-4 px-5 py-5 transition-shadow hover:shadow-md">
+    <Card className="flex-row items-center gap-4 rounded-3xl border border-border/80 bg-white px-5 py-5 ring-0 transition-all hover:border-brand/30 hover:shadow-md hover:shadow-black/5 dark:border-white/12 dark:bg-zinc-950">
       <span className={cn("grid size-12 shrink-0 place-items-center rounded-2xl", tone)}>
         <Icon className="size-6" />
       </span>
       <div className="min-w-0">
-        <p className="text-sm text-muted-foreground">{label}</p>
-        <p className="text-2xl font-bold text-navy">
-          <CountUp to={value} duration={1.2} separator="," kurdishDigits />
+        <p className="text-xs font-medium text-muted-foreground">{label}</p>
+        <p className="mt-0.5 text-2xl font-bold text-foreground tabular-nums">
+          <CountUp to={value} duration={1.1} separator="," />
           {suffix && <span className="ms-1 text-sm font-medium text-muted-foreground">{suffix}</span>}
         </p>
-        {hint && <p className="truncate text-xs text-muted-foreground">{hint}</p>}
+        {hint && <p className="mt-0.5 truncate text-xs text-muted-foreground tabular-nums">{hint}</p>}
       </div>
     </Card>
   );

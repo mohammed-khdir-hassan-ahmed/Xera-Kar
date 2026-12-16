@@ -9,7 +9,7 @@ export async function CategoriesSection() {
   if (categories.length === 0) return null;
 
   return (
-    <section className="border-y border-border/60 bg-card/70 py-20 dark:border-white/8 dark:bg-navy/50">
+    <section className="border-y border-border/60 bg-white py-20 dark:border-white/10 dark:bg-black">
       <div className="container mx-auto px-4">
         <SectionHeading
           eyebrow="خزمەتگوزارییەکان"
@@ -30,7 +30,7 @@ export async function CategoriesSection() {
 
 export function CategoriesSectionSkeleton() {
   return (
-    <section className="border-y border-border/60 bg-card/70 py-20 dark:border-white/8 dark:bg-navy/50">
+    <section className="border-y border-border/60 bg-white py-20 dark:border-white/10 dark:bg-black">
       <div className="container mx-auto grid gap-5 px-4 sm:grid-cols-2 lg:grid-cols-3">
         {Array.from({ length: 3 }, (_, i) => (
           <Skeleton key={i} className="h-52 rounded-3xl" />

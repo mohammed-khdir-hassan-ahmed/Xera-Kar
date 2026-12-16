@@ -17,12 +17,18 @@ export function VerifyTechnicianButton({ technicianId, isVerified }: { technicia
     });
 
   return isVerified ? (
-    <Button variant="ghost" size="sm" disabled={pending} onClick={toggle} className="text-rose-700 hover:bg-rose-50 hover:text-rose-800">
+    <Button
+      variant="ghost"
+      size="sm"
+      disabled={pending}
+      onClick={toggle}
+      className="rounded-xl text-rose-600 hover:bg-rose-500/10 hover:text-rose-700 dark:text-rose-400 dark:hover:text-rose-300"
+    >
       {pending ? <Loader2 className="animate-spin" /> : <ShieldOff />}
       لابردنی پشتڕاستکردنەوە
     </Button>
   ) : (
-    <Button size="sm" disabled={pending} onClick={toggle}>
+    <Button size="sm" disabled={pending} onClick={toggle} className="rounded-xl">
       {pending ? <Loader2 className="animate-spin" /> : <BadgeCheck />}
       پشتڕاستکردنەوە
     </Button>

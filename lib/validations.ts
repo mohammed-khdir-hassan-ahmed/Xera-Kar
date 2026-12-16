@@ -9,7 +9,7 @@ import type { ActionState } from "@/lib/types";
 const phone = z
   .string()
   .trim()
-  .regex(/^07\d{9}$/, "ژمارەی مۆبایل دەبێت ١١ ژمارە بێت و بە 07 دەست پێبکات");
+  .regex(/^07\d{9}$/, "ژمارەی مۆبایل دەبێت 11 ژمارە بێت و بە 07 دەست پێبکات");
 
 const email = z.string().trim().toLowerCase().pipe(z.email("ئیمەیڵێکی دروست بنووسە"));
 const city = z.enum(CITIES, "شار هەڵبژێرە");
@@ -42,7 +42,7 @@ export const registerSchema = z
     categorySlug: z.string().optional(),
     password: z
       .string()
-      .min(8, "وشەی نهێنی دەبێت لانیکەم ٨ پیت بێت")
+      .min(8, "وشەی نهێنی دەبێت لانیکەم 8 پیت بێت")
       .regex(/[A-Za-z]/, "وشەی نهێنی دەبێت پیتی تێدا بێت")
       .regex(/\d/, "وشەی نهێنی دەبێت ژمارەی تێدا بێت"),
     confirmPassword: z.string(),
@@ -74,7 +74,7 @@ export const bookingSchema = z
     problemDescription: z
       .string()
       .trim()
-      .min(10, "تکایە کێشەکە بە لانیکەم ١٠ پیت ڕوون بکەرەوە")
+      .min(10, "تکایە کێشەکە بە لانیکەم 10 پیت ڕوون بکەرەوە")
       .max(1000, "وەسفەکە زۆر درێژە"),
     addressId: z.string().min(1, "ناونیشانێک هەڵبژێرە"),
     addressLabel: optionalText(50),
@@ -133,7 +133,7 @@ export const statusUpdateSchema = z.object({
 
 export const reviewSchema = z.object({
   bookingId: z.uuid(),
-  rating: z.number().int().min(1, "هەڵسەنگاندن لە ١ تا ٥").max(5, "هەڵسەنگاندن لە ١ تا ٥"),
+  rating: z.number().int().min(1, "هەڵسەنگاندن لە 1 تا 5").max(5, "هەڵسەنگاندن لە 1 تا 5"),
   comment: z.string().trim().max(500, "کۆمێنتەکە زۆر درێژە").optional(),
 });
 

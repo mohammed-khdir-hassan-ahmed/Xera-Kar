@@ -7,7 +7,7 @@ import { setAvailabilityAction } from "@/lib/actions/technician";
 import { AVAILABILITY_META } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
-/** Segmented control the technician uses to switch between "available" and "busy". */
+/** Segmented pill control the technician uses to switch between "available" and "busy". */
 export function AvailabilityToggle({ initial, disabled }: { initial: boolean; disabled?: boolean }) {
   const [value, setValue] = useState(initial);
   const [pending, startTransition] = useTransition();
@@ -30,7 +30,10 @@ export function AvailabilityToggle({ initial, disabled }: { initial: boolean; di
       role="radiogroup"
       aria-label="دۆخی بەردەستبوون"
       aria-disabled={disabled}
-      className={cn("inline-flex items-center gap-1 rounded-xl bg-white/10 p-1", disabled && "opacity-60")}
+      className={cn(
+        "inline-flex items-center gap-1 rounded-full border border-border/80 bg-muted/60 p-1 dark:border-white/12 dark:bg-zinc-900",
+        disabled && "opacity-60",
+      )}
     >
       {([true, false] as const).map((option) => {
         const active = value === option;
@@ -44,8 +47,10 @@ export function AvailabilityToggle({ initial, disabled }: { initial: boolean; di
             disabled={pending || disabled}
             onClick={() => change(option)}
             className={cn(
-              "inline-flex h-9 items-center gap-2 rounded-lg px-3 text-sm font-medium transition-colors disabled:cursor-not-allowed",
-              active ? "bg-white text-navy shadow-sm" : "text-white/80 hover:bg-white/10 hover:text-white",
+              "inline-flex h-9 items-center gap-2 rounded-full px-3.5 text-sm font-semibold transition-all disabled:cursor-not-allowed",
+              active
+                ? "bg-white text-foreground shadow-xs ring-1 ring-border/70 dark:bg-zinc-950 dark:ring-white/15"
+                : "text-muted-foreground hover:text-foreground",
             )}
           >
             {pending && !active ? <Loader2 className="size-3.5 animate-spin" /> : <span className={cn("size-2 rounded-full", meta.dot)} />}

@@ -14,7 +14,7 @@ export function Rating({ rating, reviewsCount, className, showStars = false }: R
   return (
     <div
       className={cn("inline-flex items-center gap-1.5 text-sm", className)}
-      aria-label={`هەڵسەنگاندن ${formatRating(rating)} لە ٥`}
+      aria-label={`هەڵسەنگاندن ${formatRating(rating)} لە 5`}
     >
       {showStars ? (
         <span className="flex items-center gap-0.5" aria-hidden>

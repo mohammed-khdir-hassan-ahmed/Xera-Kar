@@ -31,7 +31,7 @@ async function CustomerDashboard() {
         user={user}
         subtitle="لێرە دەتوانیت بەدواداچوون بۆ هەموو داواکارییەکانت بکەیت."
         actions={
-          <Button asChild size="xl" className="shadow-lg shadow-brand/30">
+          <Button asChild size="lg" className="rounded-full px-6 shadow-md shadow-brand/25">
             <Link href="/book">
               <Plus />
               داواکاریی نوێ

@@ -14,11 +14,11 @@ const COMPANY_LINKS = [
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-white/10 bg-navy text-navy-100 dark:bg-navy-900">
+    <footer className="border-t border-border/80 bg-white text-foreground dark:border-white/10 dark:bg-black dark:text-zinc-100">
       <div className="container mx-auto grid gap-10 px-4 py-14 md:grid-cols-2 lg:grid-cols-4">
         <div className="space-y-4">
-          <Logo tone="light" />
-          <p className="text-sm leading-relaxed text-navy-100/70">{APP_TAGLINE}</p>
+          <Logo />
+          <p className="text-sm leading-relaxed text-muted-foreground">{APP_TAGLINE}</p>
         </div>
 
         <FooterColumn title="خزمەتگوزارییەکان">
@@ -36,22 +36,22 @@ export function SiteFooter() {
         </FooterColumn>
 
         <FooterColumn title="پەیوەندی">
-          <li className="flex items-center gap-2 text-sm text-navy-100/70">
+          <li className="flex items-center gap-2 text-sm text-muted-foreground">
             <Phone className="size-4 text-brand" />
             <span dir="ltr">0750 000 0000</span>
           </li>
-          <li className="flex items-center gap-2 text-sm text-navy-100/70">
+          <li className="flex items-center gap-2 text-sm text-muted-foreground">
             <Mail className="size-4 text-brand" />
             <span dir="ltr">support@xerakar.app</span>
           </li>
-          <li className="flex items-center gap-2 text-sm text-navy-100/70">
+          <li className="flex items-center gap-2 text-sm text-muted-foreground">
             <MapPin className="size-4 text-brand" />
             هەولێر، هەرێمی کوردستان
           </li>
         </FooterColumn>
       </div>
-      <div className="border-t border-white/10">
-        <p className="container mx-auto px-4 py-5 text-center text-xs text-navy-100/60">
+      <div className="border-t border-border/70 dark:border-white/10">
+        <p className="container mx-auto px-4 py-5 text-center text-xs text-muted-foreground">
           © {APP_NAME} — هەموو مافەکان پارێزراون.
         </p>
       </div>
@@ -62,7 +62,7 @@ export function SiteFooter() {
 function FooterColumn({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="space-y-4">
-      <h3 className="text-sm font-bold text-white">{title}</h3>
+      <h3 className="text-sm font-bold text-foreground">{title}</h3>
       <ul className="space-y-2.5">{children}</ul>
     </div>
   );
@@ -71,7 +71,7 @@ function FooterColumn({ title, children }: { title: string; children: React.Reac
 function FooterLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
     <li>
-      <Link href={href} className="text-sm text-navy-100/70 transition-colors hover:text-brand">
+      <Link href={href} className="text-sm text-muted-foreground transition-colors hover:text-brand">
         {children}
       </Link>
     </li>

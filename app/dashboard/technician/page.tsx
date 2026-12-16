@@ -28,8 +28,8 @@ async function TechnicianDashboard() {
 
   if (!profile) {
     return (
-      <div className="rounded-2xl bg-card p-8 text-center ring-1 ring-foreground/5">
-        <p className="text-lg font-bold text-navy">پرۆفایلی تەکنیکار نەدۆزرایەوە</p>
+      <div className="rounded-3xl border border-border/80 bg-white p-8 text-center dark:border-white/12 dark:bg-zinc-950">
+        <p className="text-lg font-bold text-foreground">پرۆفایلی تەکنیکار نەدۆزرایەوە</p>
         <p className="mt-1 text-sm text-muted-foreground">تکایە پەیوەندی بە پشتگیرییەوە بکە.</p>
       </div>
     );
@@ -47,19 +47,19 @@ async function TechnicianDashboard() {
         subtitle="داواکارییە نوێیەکان قبوڵ بکە و دۆخی کارەکانت نوێ بکەرەوە."
         actions={
           <>
-            <div className="rounded-xl bg-white/10 px-3 py-2">
-              <Rating rating={profile.averageRating} reviewsCount={profile.totalReviews} className="[&_span]:text-white" />
+            <div className="rounded-full border border-border/80 bg-muted/60 px-3.5 py-2 dark:border-white/12 dark:bg-zinc-900">
+              <Rating rating={profile.averageRating} reviewsCount={profile.totalReviews} />
             </div>
             <AvailabilityToggle initial={profile.isAvailable} disabled={!profile.isVerified} />
           </>
         }
       >
         {!profile.isVerified && (
-          <div className="mt-6 flex items-start gap-3 rounded-2xl bg-white/10 p-4 text-white ring-1 ring-white/15">
-            <ShieldAlert className="mt-0.5 size-5 shrink-0 text-brand-100" />
+          <div className="mt-5 flex items-start gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-amber-800 dark:text-amber-200">
+            <ShieldAlert className="mt-0.5 size-5 shrink-0 text-amber-600 dark:text-amber-300" />
             <div className="text-sm">
-              <p className="font-bold text-white">هەژمارەکەت چاوەڕێی پشتڕاستکردنەوەیە</p>
-              <p className="text-white/75">
+              <p className="font-bold">هەژمارەکەت چاوەڕێی پشتڕاستکردنەوەیە</p>
+              <p className="opacity-85">
                 دوای ئەوەی بەڕێوەبەر هەژمارەکەت پشتڕاست کردەوە، لە لیستی تەکنیکارەکاندا دەردەکەویت و دەتوانیت کار وەربگریت.
               </p>
             </div>

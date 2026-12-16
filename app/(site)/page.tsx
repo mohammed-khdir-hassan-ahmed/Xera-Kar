@@ -1,9 +1,12 @@
 import { Suspense } from "react";
 import { CategoriesSection, CategoriesSectionSkeleton } from "@/components/home/categories-section";
+import { FaqSection } from "@/components/home/faq-section";
 import { FeaturedTechnicians } from "@/components/home/featured-technicians";
 import { Hero } from "@/components/home/hero";
 import { HowItWorks } from "@/components/home/how-it-works";
 import { JoinCta } from "@/components/home/join-cta";
+import { TestimonialsSection } from "@/components/home/testimonials-section";
+import { TrustGuarantees } from "@/components/home/trust-guarantees";
 import { TechnicianGridSkeleton } from "@/components/technicians/technician-grid";
 
 export default function HomePage() {
@@ -23,6 +26,11 @@ export default function HomePage() {
       >
         <FeaturedTechnicians />
       </Suspense>
+      <TrustGuarantees />
+      <Suspense fallback={null}>
+        <TestimonialsSection />
+      </Suspense>
+      <FaqSection />
       <JoinCta />
     </>
   );

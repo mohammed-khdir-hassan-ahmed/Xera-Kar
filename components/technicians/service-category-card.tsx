@@ -32,8 +32,8 @@ export function ServiceCategoryCard({ category }: { category: CategoryView }) {
         style={
           isDark
             ? ({
-                "--spotlight-card-surface": "#112240",
-                "--spotlight-card-border": "rgba(255, 255, 255, 0.09)",
+                "--spotlight-card-surface": "#0a0a0a",
+                "--spotlight-card-border": "rgba(255, 255, 255, 0.12)",
               } as React.CSSProperties)
             : undefined
         }

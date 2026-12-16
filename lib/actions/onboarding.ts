@@ -3,13 +3,21 @@
 import { randomUUID } from "node:crypto";
 import { auth, currentUser } from "@clerk/nextjs/server";
 import { and, eq, or, sql } from "drizzle-orm";
+import type { BatchItem } from "drizzle-orm/batch";
 import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { getAuthState, safeNextPath } from "@/lib/auth/session";
+import { getAuthState, isSuperAdminEmail, safeNextPath } from "@/lib/auth/session";
 import { CACHE_TAGS, CITIES, dashboardPathFor } from "@/lib/constants";
 import { db } from "@/lib/db";
-import { serviceCategories, services, technicianProfiles, technicianServices, users } from "@/lib/db/schema";
+import {
+  notifications,
+  serviceCategories,
+  services,
+  technicianProfiles,
+  technicianServices,
+  users,
+} from "@/lib/db/schema";
 import type { ActionState } from "@/lib/types";
 import { formValues, parseFormData } from "@/lib/validations";
 
@@ -20,7 +28,7 @@ const onboardingSchema = z
     phone: z
       .string()
       .trim()
-      .regex(/^07\d{9}$/, "ژمارەی مۆبایل دەبێت ١١ ژمارە بێت و بە 07 دەست پێبکات"),
+      .regex(/^07\d{9}$/, "ژمارەی مۆبایل دەبێت 11 ژمارە بێت و بە 07 دەست پێبکات"),
     city: z.enum(CITIES, "شار هەڵبژێرە"),
     categorySlug: z.string().optional(),
     next: z.string().optional(),
@@ -63,6 +71,8 @@ export async function completeOnboardingAction(_prev: ActionState, formData: For
     return { ok: false, message: "تکایە هەڵەکان چاک بکە", fieldErrors: { phone: "ئەم ژمارە مۆبایلە پێشتر تۆمار کراوە" }, values };
   }
 
+  const finalRole = isSuperAdminEmail(email) ? "ADMIN" : data.role;
+
   const userRow = {
     id: randomUUID(),
     clerkId: userId,
@@ -70,30 +80,53 @@ export async function completeOnboardingAction(_prev: ActionState, formData: For
     email,
     phone: data.phone,
     passwordHash: null,
-    role: data.role,
+    role: finalRole,
     emailVerifiedAt: primary.verification?.status === "verified" ? new Date() : null,
     avatarUrl: clerkUser?.hasImage ? clerkUser.imageUrl : null,
   } as const;
 
-  if (data.role === "TECHNICIAN") {
-    const categoryServices = await db
-      .select({ id: services.id })
-      .from(services)
-      .innerJoin(serviceCategories, eq(serviceCategories.id, services.categoryId))
-      .where(and(eq(serviceCategories.slug, data.categorySlug!), eq(services.isActive, true)));
+  if (finalRole === "TECHNICIAN") {
+    const [categoryServices, admins] = await Promise.all([
+      db
+        .select({ id: services.id })
+        .from(services)
+        .innerJoin(serviceCategories, eq(serviceCategories.id, services.categoryId))
+        .where(and(eq(serviceCategories.slug, data.categorySlug!), eq(services.isActive, true))),
+      db
+        .select({ id: users.id })
+        .from(users)
+        .where(and(eq(users.role, "ADMIN"), eq(users.isActive, true))),
+    ]);
+
     if (categoryServices.length === 0) {
       return { ok: false, message: "پسپۆڕییەکە نەدۆزرایەوە", fieldErrors: { categorySlug: "پسپۆڕییەکی تر هەڵبژێرە" }, values };
     }
+
     const profileId = randomUUID();
-    await db.batch([
+    const queries: [BatchItem<"pg">, ...BatchItem<"pg">[]] = [
       db.insert(users).values(userRow),
       db.insert(technicianProfiles).values({ id: profileId, userId: userRow.id, city: data.city }),
       db.insert(technicianServices).values(categoryServices.map((s) => ({ technicianId: profileId, serviceId: s.id }))),
-    ]);
+    ];
+
+    if (admins.length > 0) {
+      queries.push(
+        db.insert(notifications).values(
+          admins.map((a) => ({
+            userId: a.id,
+            titleKu: "تەکنیکاری نوێ چاوەڕێی پشتڕاستکردنەوەیە",
+            messageKu: `${data.fullName} لە ${data.city} وەک تەکنیکار تۆمار بوو و چاوەڕێی ڕەزامەندییە.`,
+            linkUrl: "/dashboard/admin",
+          })),
+        ),
+      );
+    }
+
+    await db.batch(queries);
     updateTag(CACHE_TAGS.technicians);
   } else {
     await db.insert(users).values(userRow);
   }
 
-  redirect((data.role === "CUSTOMER" && safeNextPath(data.next)) || dashboardPathFor(data.role));
+  redirect((finalRole === "CUSTOMER" && safeNextPath(data.next)) || dashboardPathFor(finalRole));
 }
