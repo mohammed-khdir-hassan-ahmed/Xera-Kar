@@ -40,7 +40,7 @@ export const authAppearance: Appearance = {
     formFieldLabel: "text-sm font-semibold text-navy",
     formFieldAction: "text-xs font-semibold text-brand-700 hover:text-brand",
     formFieldInput:
-      "h-12 rounded-xl border border-slate-200 bg-slate-50/60 px-4 text-[15px] text-navy shadow-none transition-all placeholder:text-slate-400 hover:border-slate-300 hover:bg-white focus:border-brand focus:bg-white focus:ring-0 focus:shadow-none aria-invalid:border-destructive aria-invalid:ring-0 aria-invalid:shadow-none data-[invalid=true]:border-destructive data-[invalid=true]:ring-0 data-[invalid=true]:shadow-none",
+      "h-12 rounded-xl border border-slate-200 bg-slate-50/60 px-4 text-[16px] sm:text-[15px] text-navy shadow-none transition-all placeholder:text-slate-400 hover:border-slate-300 hover:bg-white focus:border-brand focus:bg-white focus:ring-0 focus:shadow-none aria-invalid:border-destructive aria-invalid:ring-0 aria-invalid:shadow-none data-[invalid=true]:border-destructive data-[invalid=true]:ring-0 data-[invalid=true]:shadow-none",
     formFieldInputShowPasswordButton: "text-slate-400 hover:text-navy",
     formFieldErrorText: "text-xs font-medium text-rose-600",
     formFieldInfoText: "hidden",

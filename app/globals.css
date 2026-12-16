@@ -177,6 +177,13 @@
       /* Native touch momentum scrolling on iOS/Android feels stuck when CSS smooth scroll is active */
       scroll-behavior: auto;
     }
+    /* Prevent iOS Safari & mobile browsers from auto-zooming when focusing inputs (< 16px triggers zoom) */
+    input,
+    textarea,
+    select,
+    .cl-formFieldInput {
+      font-size: 16px !important;
+    }
   }
   html::-webkit-scrollbar,
   body::-webkit-scrollbar {
