@@ -11,12 +11,12 @@ import { getPlatformStats } from "@/lib/data/technicians";
 
 export function Hero() {
   return (
-    <section className="relative isolate -mt-[4.75rem] overflow-hidden pt-28 pb-16 lg:pt-36 lg:pb-24">
+    <section className="relative isolate -mt-[4.75rem] overflow-hidden pt-24 pb-12 sm:pt-28 sm:pb-16 lg:pt-36 lg:pb-24">
       <HeroBackdrop />
 
-      <div className="container mx-auto grid items-center gap-12 px-4 lg:grid-cols-[1.15fr_1fr]">
-        <div className="flex flex-col items-start gap-6">
-          <span className="inline-flex items-center gap-2 rounded-full border border-brand/20 bg-brand/8 px-4 py-1.5 text-sm font-medium text-brand-700 shadow-xs backdrop-blur-sm dark:border-brand/30 dark:bg-brand/15 dark:text-brand-100">
+      <div className="container mx-auto grid items-center gap-8 px-4 sm:gap-12 lg:grid-cols-[1.15fr_1fr]">
+        <div className="flex flex-col items-start gap-5 sm:gap-6">
+          <span className="inline-flex items-center gap-2 rounded-full border border-brand/20 bg-brand/8 px-3.5 py-1.5 text-xs font-medium text-brand-700 shadow-xs backdrop-blur-sm sm:px-4 sm:text-sm dark:border-brand/30 dark:bg-brand/15 dark:text-brand-100">
             <span className="relative flex size-2">
               <span className="absolute inline-flex size-full animate-ping rounded-full bg-brand opacity-75" />
               <span className="relative inline-flex size-2 rounded-full bg-brand" />
@@ -25,7 +25,7 @@ export function Hero() {
             <span>خزمەتگوزاریی 24/7 لە سەرانسەری هەرێمی کوردستان</span>
           </span>
 
-          <h1 className="text-4xl leading-[1.35] font-bold tracking-tight sm:text-5xl lg:text-6xl lg:leading-[1.28]">
+          <h1 className="text-[2rem] leading-[1.32] font-bold tracking-tight sm:text-5xl lg:text-6xl lg:leading-[1.28]">
             {/* Mobile: crisp instant GPU-safe fade; Desktop (sm+): full BlurText word reveal */}
             <span className="block text-foreground sm:hidden">تەکنیکاری شارەزا،</span>
             <span className="block text-brand sm:hidden dark:text-[#6b8eff]">لە چەند خولەکێکدا لە دەرگاکەتە</span>
@@ -47,7 +47,7 @@ export function Hero() {
             />
           </h1>
 
-          <p className="max-w-xl text-lg leading-relaxed text-muted-foreground">
+          <p className="max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
             بۆریچی، کارەباچی، ئایتی و زیاتر. پسپۆڕی و شارەکەت هەڵبژێرە یان ڕاستەوخۆ کێشەکەت بنووسە — نزیکترین تەکنیکاری
             پشتڕاستکراو داواکارییەکەت وەردەگرێت.
           </p>
@@ -56,8 +56,8 @@ export function Hero() {
             <QuickSearchLoader />
           </Suspense>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <Button asChild size="lg" className="rounded-full px-6 shadow-md shadow-brand/25">
+          <div className="grid w-full grid-cols-2 gap-2.5 sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:gap-3">
+            <Button asChild size="lg" className="rounded-full px-4 shadow-md shadow-brand/25 sm:px-6">
               <Link href="/book">
                 داواکردنی دەستبەجێ
                 <ArrowLeft />
@@ -67,7 +67,7 @@ export function Hero() {
               asChild
               size="lg"
               variant="outline"
-              className="rounded-full border-border/80 bg-white px-6 hover:border-brand/40 hover:bg-accent dark:border-white/15 dark:bg-zinc-950"
+              className="rounded-full border-border/80 bg-white px-4 hover:border-brand/40 hover:bg-accent sm:px-6 dark:border-white/15 dark:bg-zinc-950"
             >
               <Link href="/register?role=technician">ببە بە تەکنیکار</Link>
             </Button>
@@ -196,12 +196,12 @@ async function HeroStats() {
   return (
     <dl className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
       {items.map((item) => (
-        <div
-          key={item.label}
-          className="flex flex-col-reverse rounded-2xl border border-border/80 bg-white px-5 py-6 text-center shadow-xs transition-colors hover:border-brand/30 dark:border-white/12 dark:bg-zinc-950"
-        >
-          <dt className="mt-1.5 text-sm font-medium text-muted-foreground">{item.label}</dt>
-          <dd className="text-3xl font-bold text-foreground tabular-nums">
+          <div
+            key={item.label}
+            className="flex flex-col-reverse rounded-2xl border border-border/80 bg-white px-4 py-4 text-center shadow-xs transition-colors hover:border-brand/30 sm:px-5 sm:py-6 dark:border-white/12 dark:bg-zinc-950"
+          >
+            <dt className="mt-1 text-xs font-medium text-muted-foreground sm:mt-1.5 sm:text-sm">{item.label}</dt>
+            <dd className="text-2xl font-bold text-foreground tabular-nums sm:text-3xl">
             <CountUp to={item.value} decimals={item.decimals} separator="," suffix={item.suffix} />
           </dd>
         </div>

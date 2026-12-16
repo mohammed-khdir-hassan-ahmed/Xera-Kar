@@ -54,7 +54,7 @@ export function AdminPanel({
   ];
 
   return (
-    <div className="grid gap-6">
+    <div className="grid min-w-0 gap-6">
       {(unverifiedTechs > 0 || pendingBookings > 0) && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-brand/25 bg-brand/6 px-5 py-3.5 text-sm dark:border-brand/35 dark:bg-brand/15">
           <div className="flex items-center gap-2.5 text-foreground">
@@ -88,16 +88,16 @@ export function AdminPanel({
         </div>
       )}
 
-      <Tabs value={tab} onValueChange={(v) => setTab(v as AdminTab)} dir="rtl" className="grid gap-6">
-        <div className="rounded-3xl border border-border/80 bg-white p-2 dark:border-white/12 dark:bg-zinc-950">
-          <TabsList className="no-scrollbar h-auto! w-full justify-start gap-1 overflow-x-auto rounded-2xl bg-muted/60 p-1.5 dark:bg-zinc-900">
+      <Tabs value={tab} onValueChange={(v) => setTab(v as AdminTab)} dir="rtl" className="grid min-w-0 gap-6">
+        <div className="min-w-0 overflow-hidden rounded-3xl border border-border/80 bg-white p-1.5 sm:p-2 dark:border-white/12 dark:bg-zinc-950">
+          <TabsList className="no-scrollbar flex h-auto! w-full max-w-full justify-start gap-1 overflow-x-auto rounded-2xl bg-muted/60 p-1.5 dark:bg-zinc-900">
             {tabs.map((item) => {
               const Icon = item.icon;
               return (
                 <TabsTrigger
                   key={item.value}
                   value={item.value}
-                  className="h-10 flex-none gap-2 rounded-xl px-4 text-sm font-semibold data-[state=active]:bg-white data-[state=active]:text-foreground data-[state=active]:shadow-xs dark:data-[state=active]:bg-zinc-950"
+                  className="h-9 flex-none gap-1.5 rounded-xl px-3 text-xs font-semibold data-[state=active]:bg-white data-[state=active]:text-foreground data-[state=active]:shadow-xs sm:h-10 sm:gap-2 sm:px-4 sm:text-sm dark:data-[state=active]:bg-zinc-950"
                 >
                   <Icon className="size-4 text-brand dark:text-[#7da0ff]" />
                   <span>{item.label}</span>
@@ -117,23 +117,23 @@ export function AdminPanel({
           </TabsList>
         </div>
 
-        <TabsContent value="categories" className="mt-0">
+        <TabsContent value="categories" className="mt-0 min-w-0">
           <CategoriesManager categories={categories} />
         </TabsContent>
 
-        <TabsContent value="services" className="mt-0">
+        <TabsContent value="services" className="mt-0 min-w-0">
           <ServicesManager services={services} categories={categories} />
         </TabsContent>
 
-        <TabsContent value="technicians" className="mt-0">
+        <TabsContent value="technicians" className="mt-0 min-w-0">
           <TechniciansManager technicians={technicians} categories={categories} services={services} />
         </TabsContent>
 
-        <TabsContent value="bookings" className="mt-0">
+        <TabsContent value="bookings" className="mt-0 min-w-0">
           <BookingsManager bookings={bookings} bookingCounts={bookingCounts} technicians={technicians} />
         </TabsContent>
 
-        <TabsContent value="users" className="mt-0">
+        <TabsContent value="users" className="mt-0 min-w-0">
           <UsersManager users={users} currentAdminId={currentAdminId} />
         </TabsContent>
       </Tabs>

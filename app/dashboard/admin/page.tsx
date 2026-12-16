@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
-import { ClipboardList, HardHat, Users, Wallet } from "lucide-react";
+import { ClipboardList, ExternalLink, HardHat, Users, Wallet } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { AdminPanel } from "@/components/dashboard/admin/admin-panel";
 import { DashboardSkeleton } from "@/components/dashboard/dashboard-skeleton";
 import { DashboardWelcome } from "@/components/dashboard/dashboard-welcome";
@@ -46,10 +48,18 @@ async function AdminDashboard() {
   const unverified = technicians.filter((t) => !t.isVerified).length;
 
   return (
-    <div className="grid gap-8">
+    <div className="grid min-w-0 gap-6 sm:gap-8">
       <DashboardWelcome
         user={user}
         subtitle="کۆنتڕۆڵی تەواوی پلاتفۆرمی خێراکار: پسپۆڕییەکان، خزمەتگوزاری و نرخ، وەستاکان، داواکارییەکان و بەکارهێنەران."
+        actions={
+          <Button asChild variant="outline" size="sm" className="h-10 rounded-full px-4 text-xs font-semibold">
+            <Link href="/technicians">
+              <ExternalLink className="size-3.5" />
+              بینینی لیستی وەستاکان
+            </Link>
+          </Button>
+        }
       />
 
       <StatGrid>

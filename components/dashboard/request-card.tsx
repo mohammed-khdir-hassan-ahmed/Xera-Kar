@@ -57,7 +57,7 @@ export function RequestCard({ booking, perspective, actions, className }: Reques
 
         {/* Inline compact pipeline stepper (Uber / DoorDash style live dispatch bar) */}
         {showFlow && (
-          <ol className="grid grid-cols-5 gap-1.5 rounded-2xl bg-muted/50 px-3 py-2.5 dark:bg-zinc-900" aria-label="هەنگاوەکانی داواکاری">
+          <ol className="grid grid-cols-5 gap-1 rounded-2xl bg-muted/50 px-2.5 py-2 sm:gap-1.5 sm:px-3 sm:py-2.5 dark:bg-zinc-900" aria-label="هەنگاوەکانی داواکاری">
             {STATUS_FLOW.map((step, i) => {
               const done = i < flowIndex || booking.status === "COMPLETED";
               const current = i === flowIndex && booking.status !== "COMPLETED";
@@ -71,7 +71,7 @@ export function RequestCard({ booking, perspective, actions, className }: Reques
                   />
                   <span
                     className={cn(
-                      "inline-flex items-center justify-center gap-0.5 truncate text-[10px]",
+                      "inline-flex items-center justify-center gap-0.5 truncate text-[9px] sm:text-[10px]",
                       done || current ? "font-bold text-foreground" : "text-muted-foreground",
                     )}
                   >

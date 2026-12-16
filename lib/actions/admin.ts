@@ -710,3 +710,28 @@ export async function adminToggleUserActiveAction(input: {
     message: input.isActive ? `هەژماری «${updated.fullName}» چالاک کرایەوە` : `هەژماری «${updated.fullName}» بلۆک کرا`,
   };
 }
+
+export async function adminDeleteUserAction(userId: string): Promise<ActionResult> {
+  const admin = await requireAdmin();
+  if (!admin) return { ok: false, message: "تەنها سوپەر ئەدمین دەتوانێت ئەم کارە بکات" };
+  if (!z.uuid().safeParse(userId).success) return { ok: false, message: "ناسنامەی بەکارهێنەر نادروستە" };
+  if (userId === admin.id) {
+    return { ok: false, message: "ناتوانیت هەژمارەکەی خۆت بسڕیتەوە" };
+  }
+
+  try {
+    const [deleted] = await db
+      .delete(users)
+      .where(eq(users.id, userId))
+      .returning({ fullName: users.fullName });
+    if (!deleted) return { ok: false, message: "بەکارهێنەرەکە نەدۆزرایەوە" };
+
+    invalidateAll();
+    return { ok: true, message: `هەژماری «${deleted.fullName}» بە تەواوی سڕایەوە` };
+  } catch {
+    return {
+      ok: false,
+      message: "ناتوانرێت ئەم هەژمارە بسڕدرێتەوە چونکە داواکاریی تۆمارکراوی پێوەیە. دەتوانیت بلۆکی بکەیت یان ڕۆڵەکەی بگۆڕیت.",
+    };
+  }
+}

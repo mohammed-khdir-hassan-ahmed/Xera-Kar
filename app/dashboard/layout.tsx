@@ -4,7 +4,7 @@ export default function DashboardLayout({ children }: LayoutProps<"/dashboard">)
   return (
     <>
       <DashboardTopbar />
-      <main className="container mx-auto flex-1 px-4 py-8">{children}</main>
+      <main className="container mx-auto w-full min-w-0 flex-1 overflow-x-clip px-3 py-6 sm:px-4 sm:py-8">{children}</main>
     </>
   );
 }

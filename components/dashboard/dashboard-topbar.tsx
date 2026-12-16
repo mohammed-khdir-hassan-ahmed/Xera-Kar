@@ -15,8 +15,8 @@ import { APP_NAME } from "@/lib/constants";
 /** Matching floating capsule header for all Dashboard pages. */
 export function DashboardTopbar() {
   return (
-    <header className="sticky top-0 z-40 border-b border-border/60 bg-white/90 py-3 backdrop-blur-xl dark:border-white/10 dark:bg-black/90">
-      <div className="container mx-auto flex items-center justify-between gap-3 px-4">
+    <header className="sticky top-0 z-40 border-b border-border/60 bg-white/90 py-2.5 backdrop-blur-xl sm:py-3 dark:border-white/10 dark:bg-black/90">
+      <div className="container mx-auto flex items-center justify-between gap-2 px-3 sm:gap-3 sm:px-4">
         <Link href="/" aria-label={APP_NAME} className="group inline-flex items-center gap-2.5">
           <span className="grid size-10 place-items-center rounded-full border border-border/80 bg-white text-foreground shadow-xs transition-all group-hover:border-brand/40 group-hover:text-brand dark:border-white/15 dark:bg-zinc-950 dark:text-white">
             <LogoMark size={20} className="transition-transform duration-300 group-hover:-rotate-6" />
@@ -34,7 +34,7 @@ export function DashboardTopbar() {
           />
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2">
           <ModeToggle className="bg-white dark:border-white/12 dark:bg-zinc-950" />
           <Suspense fallback={<Skeleton className="size-10 rounded-full" />}>
             <NewBookingButton />

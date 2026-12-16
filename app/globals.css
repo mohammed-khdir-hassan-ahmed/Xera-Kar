@@ -177,10 +177,7 @@
       /* Native touch momentum scrolling on iOS/Android feels stuck when CSS smooth scroll is active */
       scroll-behavior: auto;
     }
-    /* Prevent iOS Safari & mobile browsers from auto-zooming when focusing inputs (< 16px triggers zoom) */
-    input,
-    textarea,
-    select,
+    /* Prevent iOS Safari from auto-zooming when focusing Clerk auth inputs */
     .cl-formFieldInput {
       font-size: 16px !important;
     }
@@ -206,6 +203,19 @@
   .cl-formFieldInput[aria-invalid="true"],
   .cl-formFieldInput[data-invalid="true"] {
     box-shadow: none !important;
+  }
+  .cl-lastAuthenticationStrategyBadge,
+  .cl-socialButtonsBlockButtonText,
+  .cl-socialButtonsBlockButtonArrow,
+  .cl-socialButtonsRoot .cl-badge {
+    display: none !important;
+  }
+  .cl-socialButtonsBlockButton {
+    width: 3.25rem !important;
+    height: 3.25rem !important;
+    border-radius: 9999px !important;
+    margin-inline: auto !important;
+    justify-content: center !important;
   }
   /* Force Clerk 6-digit OTP boxes to always flow Left-to-Right (like Gmail) inside RTL pages */
   .cl-otpCodeField,

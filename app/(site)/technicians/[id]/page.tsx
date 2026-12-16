@@ -66,100 +66,105 @@ async function TechnicianProfileContent({ params }: Pick<PageProps<"/technicians
       </div>
 
       {/* Hero Profile Card */}
-      <section className="relative isolate overflow-hidden rounded-3xl border border-border/80 bg-white shadow-xs dark:border-white/12 dark:bg-zinc-950">
+      <section className="relative isolate overflow-hidden rounded-3xl border border-border/80 bg-white p-6 shadow-xs sm:p-8 dark:border-white/12 dark:bg-zinc-950">
         <div
           aria-hidden
-          className="h-28 w-full bg-gradient-to-l from-brand/18 via-brand/8 to-transparent sm:h-32 dark:from-brand/30 dark:via-brand/12"
+          className="pointer-events-none absolute -top-24 -start-24 -z-10 size-72 rounded-full bg-brand/8 blur-[80px] dark:bg-brand/20"
         />
 
-        <div className="px-6 pb-7 sm:px-8">
-          <div className="-mt-14 flex flex-col gap-5 sm:-mt-16 sm:flex-row sm:items-end sm:justify-between">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
-              <div className="relative w-fit shrink-0">
-                <UserAvatar
-                  name={technician.fullName}
-                  src={technician.avatarUrl}
-                  className="size-24 rounded-3xl ring-4 ring-white shadow-lg shadow-black/10 sm:size-28 dark:ring-zinc-950"
-                  fallbackClassName="rounded-3xl bg-brand text-2xl font-bold text-white"
-                />
-                <span
-                  className={cn(
-                    "absolute -bottom-1 -end-1 size-5 rounded-full border-3 border-white dark:border-zinc-950",
-                    busy ? "bg-rose-500" : "bg-emerald-500",
-                  )}
-                  aria-hidden
-                />
-              </div>
-
-              <div className="space-y-2 pb-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">{technician.fullName}</h1>
-                  {technician.isVerified && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-sky-500/12 px-2.5 py-0.5 text-xs font-semibold text-sky-700 dark:bg-sky-500/20 dark:text-sky-300">
-                      <BadgeCheck className="size-3.5 fill-sky-500 text-white dark:text-zinc-950" />
-                      پشتڕاستکراو
-                    </span>
-                  )}
-                  <AvailabilityBadge isAvailable={technician.isAvailable} />
-                </div>
-
-                {technician.categories.length > 0 && (
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    {technician.categories.map((cat) => (
-                      <span
-                        key={cat.slug}
-                        className="inline-flex items-center gap-1.5 rounded-full bg-brand/10 px-3 py-1 text-xs font-semibold text-brand dark:bg-brand/20 dark:text-[#7da0ff]"
-                      >
-                        <CategoryIcon name={cat.iconName} className="size-3.5" />
-                        {cat.nameKu}
-                      </span>
-                    ))}
-                  </div>
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-col items-start gap-5 sm:flex-row sm:items-center">
+            <div className="relative shrink-0">
+              <UserAvatar
+                name={technician.fullName}
+                src={technician.avatarUrl}
+                className="size-24 rounded-full ring-4 ring-brand/15 shadow-md shadow-black/5 sm:size-28 dark:ring-brand/30"
+                fallbackClassName="rounded-full bg-brand text-2xl font-bold text-white"
+              />
+              <span
+                className={cn(
+                  "absolute bottom-1 end-1 size-5 rounded-full border-3 border-white dark:border-zinc-950",
+                  busy ? "bg-rose-500" : "bg-emerald-500",
                 )}
+                aria-hidden
+              />
+            </div>
+
+            <div className="min-w-0 space-y-2.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">{technician.fullName}</h1>
+                {technician.isVerified && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-sky-500/12 px-2.5 py-0.5 text-xs font-semibold text-sky-700 dark:bg-sky-500/20 dark:text-sky-300">
+                    <BadgeCheck className="size-3.5 fill-sky-500 text-white dark:text-zinc-950" />
+                    پشتڕاستکراو
+                  </span>
+                )}
+                <AvailabilityBadge isAvailable={technician.isAvailable} />
               </div>
-            </div>
 
-            <div className="flex flex-wrap items-center gap-2.5 sm:pb-1">
-              <Button asChild size="xl" variant={busy ? "outline" : "default"} className="rounded-full px-7 shadow-sm shadow-brand/20">
-                <Link href={bookingHref(technician)}>
-                  {busy ? "داواکردن بۆ کاتێکی تر" : "داواکردنی ئێستا"}
-                  <ArrowLeft className="size-4" />
-                </Link>
-              </Button>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {technician.categories.map((cat) => (
+                  <span
+                    key={cat.slug}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-brand/10 px-3 py-1 text-xs font-semibold text-brand dark:bg-brand/20 dark:text-[#7da0ff]"
+                  >
+                    <CategoryIcon name={cat.iconName} className="size-3.5" />
+                    {cat.nameKu}
+                  </span>
+                ))}
+                <span className="inline-flex items-center gap-1 rounded-full border border-border/70 bg-muted/40 px-3 py-1 text-xs font-medium text-muted-foreground dark:border-white/10 dark:bg-zinc-900">
+                  <MapPin className="size-3.5 text-brand dark:text-[#7da0ff]" />
+                  {technician.city}
+                </span>
+              </div>
+
+              {technician.bio && (
+                <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">{technician.bio}</p>
+              )}
             </div>
           </div>
 
-          {technician.bio && (
-            <p className="mt-5 max-w-3xl text-sm leading-relaxed text-muted-foreground sm:text-base">{technician.bio}</p>
-          )}
-
-          {/* 4 KPI Metrics */}
-          <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <MetricBox
-              icon={Star}
-              iconClassName="fill-amber-400 text-amber-400"
-              label="هەڵسەنگاندن"
-              value={`${formatRating(technician.averageRating)} (${technician.totalReviews})`}
-            />
-            <MetricBox
-              icon={Award}
-              iconClassName="text-brand dark:text-[#7da0ff]"
-              label="ئەزموون"
-              value={`${technician.yearsOfExperience} ساڵ`}
-            />
-            <MetricBox
-              icon={Briefcase}
-              iconClassName="text-emerald-600 dark:text-emerald-400"
-              label="کاری تەواوکراو"
-              value={`${technician.completedJobsCount} کار`}
-            />
-            <MetricBox
-              icon={Sparkles}
-              iconClassName="text-violet-600 dark:text-violet-400"
-              label="نرخی سەردان"
-              value={technician.baseVisitFee > 0 ? formatPrice(technician.baseVisitFee, technician.currency) : "بێبەرامبەر"}
-            />
+          <div className="flex shrink-0 flex-wrap items-center gap-2.5">
+            <Button
+              asChild
+              size="xl"
+              variant={busy ? "outline" : "default"}
+              className="w-full rounded-full px-7 shadow-sm shadow-brand/20 sm:w-auto"
+            >
+              <Link href={bookingHref(technician)}>
+                {busy ? "داواکردن بۆ کاتێکی تر" : "داواکردنی ئێستا"}
+                <ArrowLeft className="size-4" />
+              </Link>
+            </Button>
           </div>
+        </div>
+
+        {/* 4 KPI Metrics */}
+        <div className="mt-6 grid grid-cols-2 gap-3 border-t border-border/70 pt-6 sm:grid-cols-4 dark:border-white/10">
+          <MetricBox
+            icon={Star}
+            iconClassName="fill-amber-400 text-amber-400"
+            label="هەڵسەنگاندن"
+            value={`${formatRating(technician.averageRating)} (${technician.totalReviews})`}
+          />
+          <MetricBox
+            icon={Award}
+            iconClassName="text-brand dark:text-[#7da0ff]"
+            label="ئەزموون"
+            value={`${technician.yearsOfExperience} ساڵ`}
+          />
+          <MetricBox
+            icon={Briefcase}
+            iconClassName="text-emerald-600 dark:text-emerald-400"
+            label="کاری تەواوکراو"
+            value={`${technician.completedJobsCount} کار`}
+          />
+          <MetricBox
+            icon={Sparkles}
+            iconClassName="text-violet-600 dark:text-violet-400"
+            label="نرخی سەردان"
+            value={technician.baseVisitFee > 0 ? formatPrice(technician.baseVisitFee, technician.currency) : "بێبەرامبەر"}
+          />
         </div>
       </section>
 

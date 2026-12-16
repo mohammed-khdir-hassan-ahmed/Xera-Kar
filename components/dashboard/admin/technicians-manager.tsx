@@ -218,7 +218,71 @@ export function TechniciansManager({ technicians, categories, services }: Techni
       {visible.length === 0 ? (
         <EmptyState title="هیچ وەستایەک نەدۆزرایەوە" description="وەستایەکی نوێ زیاد بکە یان فلتەرەکە بگۆڕە." />
       ) : (
-        <div className="overflow-x-auto rounded-3xl border border-border/80 bg-white no-scrollbar dark:border-white/12 dark:bg-zinc-950">
+        <>
+          {/* Mobile native card list */}
+          <div className="grid gap-3 md:hidden">
+            {visible.map((t) => (
+              <div
+                key={t.id}
+                className={cn(
+                  "grid gap-3 rounded-3xl border border-border/80 bg-white p-4 dark:border-white/12 dark:bg-zinc-950",
+                  !t.isVerified && "border-brand/40 bg-brand/5 dark:bg-brand/15",
+                )}
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <UserAvatar
+                      name={t.fullName}
+                      src={t.avatarUrl}
+                      className="size-12 shrink-0 ring-2 ring-border/60 dark:ring-white/10"
+                      fallbackClassName="bg-brand text-xs text-white"
+                    />
+                    <div className="min-w-0">
+                      <p className="inline-flex items-center gap-1.5 font-bold text-foreground">
+                        <span className="truncate">{t.fullName}</span>
+                        {t.isVerified && <BadgeCheck className="size-4 shrink-0 fill-sky-500 text-white dark:text-zinc-950" />}
+                      </p>
+                      <p className="truncate text-xs text-muted-foreground">
+                        {t.categoryNames.length > 0 ? t.categoryNames.join("، ") : "هیچ خزمەتگوزارییەک دیاری نەکراوە"}
+                      </p>
+                    </div>
+                  </div>
+                  <AvailabilityBadge isAvailable={t.isAvailable} />
+                </div>
+
+                <div className="grid grid-cols-2 gap-2 rounded-2xl bg-muted/40 p-3 text-xs dark:bg-zinc-900">
+                  <div>
+                    <span className="text-muted-foreground">شار و نرخ:</span>
+                    <p className="font-semibold text-foreground tabular-nums">
+                      {t.city} · {formatPrice(t.baseVisitFee, t.currency)}
+                    </p>
+                  </div>
+                  <div>
+                    <span className="text-muted-foreground">هەڵسەنگاندن:</span>
+                    <p className="inline-flex items-center gap-1 font-semibold text-foreground tabular-nums">
+                      <Star className="size-3.5 fill-amber-400 text-amber-400" />
+                      {formatRating(t.averageRating)} ({t.completedJobsCount} کار)
+                    </p>
+                  </div>
+                  <div className="col-span-2 flex items-center justify-between border-t border-border/60 pt-2 dark:border-white/10">
+                    <span dir="ltr" className="font-medium text-foreground tabular-nums">{t.phone}</span>
+                    <span dir="ltr" className="truncate text-[11px] text-muted-foreground">{t.email}</span>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-end gap-2">
+                  <Button variant="outline" size="sm" onClick={() => openEdit(t)} className="rounded-xl">
+                    <Pencil className="size-3.5" />
+                    دەستکاری
+                  </Button>
+                  <VerifyTechnicianButton technicianId={t.id} isVerified={t.isVerified} />
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Tablet / Desktop table */}
+          <div className="hidden overflow-x-auto rounded-3xl border border-border/80 bg-white no-scrollbar md:block dark:border-white/12 dark:bg-zinc-950">
           <table className="w-full min-w-[820px] text-sm">
             <thead>
               <tr className="border-b border-border/70 text-start text-xs text-muted-foreground dark:border-white/10">
@@ -289,206 +353,225 @@ export function TechniciansManager({ technicians, categories, services }: Techni
             </tbody>
           </table>
         </div>
+        </>
       )}
 
       {/* Create / Edit Technician Dialog */}
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="max-h-[90dvh] overflow-y-auto rounded-3xl sm:max-w-2xl no-scrollbar dark:border-white/12 dark:bg-zinc-950">
-          <DialogHeader>
-            <DialogTitle>{editing ? `دەستکاریکردنی «${editing.fullName}»` : "زیادکردنی وەستا / تەکنیکاری نوێ"}</DialogTitle>
-            <DialogDescription>
+        <DialogContent className="max-h-[94dvh] overflow-y-auto rounded-3xl p-5 sm:max-w-2xl lg:max-w-5xl lg:overflow-hidden lg:p-6 no-scrollbar dark:border-white/12 dark:bg-zinc-950">
+          <DialogHeader className="gap-1 pb-1">
+            <DialogTitle className="text-lg">
+              {editing ? `دەستکاریکردنی «${editing.fullName}»` : "زیادکردنی وەستا / تەکنیکاری نوێ"}
+            </DialogTitle>
+            <DialogDescription className="text-xs">
               {editing
-                ? "زانیاری، ناوچەکان، نرخی پشکنین و خزمەتگوزارییەکانی ئەم وەستایە نوێ بکەرەوە."
-                : "کاتێک وەستاکە دواتر بە هەمان ئیمەیڵ بچێتە ژوورەوە (بە Google یان کۆدی OTP)، خۆکارانە دەبەسترێتەوە بەم هەژمارەوە و دەچێتە داشبۆردی تەکنیکار."}
+                ? "زانیاری، وێنە، ناوچەکان و خزمەتگوزارییەکانی ئەم وەستایە نوێ بکەرەوە."
+                : "کاتێک وەستاکە دواتر بە هەمان ئیمەیڵ بچێتە ژوورەوە، خۆکارانە دەبەسترێتەوە بە داشبۆردی تەکنیکارەوە."}
             </DialogDescription>
           </DialogHeader>
 
           <form onSubmit={handleSave} className="grid gap-4">
-            <AvatarUpload name={fullName || editing?.fullName || "وەستا"} value={avatarUrl} onChange={setAvatarUrl} />
-
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="grid gap-1.5">
-                <Label htmlFor="tech-name">ناوی تەواو *</Label>
-                <Input
-                  id="tech-name"
-                  required
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  placeholder="بۆ نموونە: وەستا هێمن قادر"
-                  className="h-11 rounded-xl"
+            <div className="grid items-start gap-5 lg:grid-cols-[1.15fr_1fr]">
+              {/* Right column (RTL start): Avatar + Personal & Location Details */}
+              <div className="grid gap-3">
+                <AvatarUpload
+                  name={fullName || editing?.fullName || "وەستا"}
+                  value={avatarUrl}
+                  onChange={setAvatarUrl}
+                  className="p-2.5"
                 />
-              </div>
-              <div className="grid gap-1.5">
-                <Label htmlFor="tech-phone">ژمارە مۆبایل *</Label>
-                <Input
-                  id="tech-phone"
-                  required
-                  dir="ltr"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  placeholder="07501234567"
-                  className="h-11 rounded-xl text-start tabular-nums"
-                />
-              </div>
-            </div>
 
-            {!editing && (
-              <div className="grid gap-1.5">
-                <Label htmlFor="tech-email">ئیمەیڵی وەستا (بۆ چوونەژوورەوە و وەرگرتنی داواکاری) *</Label>
-                <Input
-                  id="tech-email"
-                  type="email"
-                  required
-                  dir="ltr"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="hemn.electric@gmail.com"
-                  className="h-11 rounded-xl text-start"
-                />
-              </div>
-            )}
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="grid gap-1">
+                    <Label htmlFor="tech-name" className="text-xs">ناوی تەواو *</Label>
+                    <Input
+                      id="tech-name"
+                      required
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                      placeholder="بۆ نموونە: وەستا هێمن قادر"
+                      className="h-10 rounded-xl"
+                    />
+                  </div>
+                  <div className="grid gap-1">
+                    <Label htmlFor="tech-phone" className="text-xs">ژمارە مۆبایل *</Label>
+                    <Input
+                      id="tech-phone"
+                      required
+                      dir="ltr"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      placeholder="07501234567"
+                      className="h-10 rounded-xl text-start tabular-nums"
+                    />
+                  </div>
+                </div>
 
-            <div className="grid gap-4 sm:grid-cols-3">
-              <div className="grid gap-1.5">
-                <Label htmlFor="tech-city">شار *</Label>
-                <Select value={city} onValueChange={setCity}>
-                  <SelectTrigger id="tech-city" className="h-11! w-full rounded-xl">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent position="popper">
-                    {CITIES.map((c) => (
-                      <SelectItem key={c} value={c}>
-                        {c}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="grid gap-1.5">
-                <Label htmlFor="tech-exp">ساڵانی ئەزموون</Label>
-                <Input
-                  id="tech-exp"
-                  type="number"
-                  min={0}
-                  max={70}
-                  dir="ltr"
-                  value={years}
-                  onChange={(e) => setYears(e.target.value)}
-                  className="h-11 rounded-xl tabular-nums"
-                />
-              </div>
-              <div className="grid gap-1.5">
-                <Label htmlFor="tech-fee">نرخی پشکنین (د.ع)</Label>
-                <Input
-                  id="tech-fee"
-                  type="number"
-                  min={0}
-                  step={500}
-                  dir="ltr"
-                  value={visitFee}
-                  onChange={(e) => setVisitFee(e.target.value)}
-                  className="h-11 rounded-xl tabular-nums"
-                />
-              </div>
-            </div>
+                {!editing && (
+                  <div className="grid gap-1">
+                    <Label htmlFor="tech-email" className="text-xs">ئیمەیڵی وەستا *</Label>
+                    <Input
+                      id="tech-email"
+                      type="email"
+                      required
+                      dir="ltr"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="hemn.electric@gmail.com"
+                      className="h-10 rounded-xl text-start"
+                    />
+                  </div>
+                )}
 
-            <div className="grid gap-1.5">
-              <Label htmlFor="tech-areas">گەڕەک و ناوچەکانی کارکردن (بە کۆما جیایان بکەرەوە)</Label>
-              <Input
-                id="tech-areas"
-                value={areasText}
-                onChange={(e) => setAreasText(e.target.value)}
-                placeholder="عەینکاوە، شۆڕش، بەختیاری، ئیسکان"
-                className="h-11 rounded-xl"
-              />
-            </div>
+                <div className="grid gap-3 sm:grid-cols-3">
+                  <div className="grid gap-1">
+                    <Label htmlFor="tech-city" className="text-xs">شار *</Label>
+                    <Select value={city} onValueChange={setCity}>
+                      <SelectTrigger id="tech-city" className="h-10! w-full rounded-xl">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent position="popper">
+                        {CITIES.map((c) => (
+                          <SelectItem key={c} value={c}>
+                            {c}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="grid gap-1">
+                    <Label htmlFor="tech-exp" className="text-xs">ساڵانی ئەزموون</Label>
+                    <Input
+                      id="tech-exp"
+                      type="number"
+                      min={0}
+                      max={70}
+                      dir="ltr"
+                      value={years}
+                      onChange={(e) => setYears(e.target.value)}
+                      className="h-10 rounded-xl tabular-nums"
+                    />
+                  </div>
+                  <div className="grid gap-1">
+                    <Label htmlFor="tech-fee" className="text-xs">نرخی پشکنین (د.ع)</Label>
+                    <Input
+                      id="tech-fee"
+                      type="number"
+                      min={0}
+                      step={500}
+                      dir="ltr"
+                      value={visitFee}
+                      onChange={(e) => setVisitFee(e.target.value)}
+                      className="h-10 rounded-xl tabular-nums"
+                    />
+                  </div>
+                </div>
 
-            <div className="grid gap-1.5">
-              <Label htmlFor="tech-bio">کورتەی ئەزموون و کارەکان</Label>
-              <Textarea
-                id="tech-bio"
-                value={bio}
-                onChange={(e) => setBio(e.target.value)}
-                placeholder="بۆ نموونە: زیاتر لە 6 ساڵ ئەزموون لە چاککردنەوەی بۆردی کارەبا و هێڵی ماڵان..."
-                className="min-h-20 rounded-xl"
-              />
-            </div>
+                <div className="grid gap-1">
+                  <Label htmlFor="tech-areas" className="text-xs">گەڕەک و ناوچەکانی کارکردن (بە کۆما جیایان بکەرەوە)</Label>
+                  <Input
+                    id="tech-areas"
+                    value={areasText}
+                    onChange={(e) => setAreasText(e.target.value)}
+                    placeholder="عەینکاوە، شۆڕش، بەختیاری، ئیسکان"
+                    className="h-10 rounded-xl"
+                  />
+                </div>
 
-            {/* Grouped service multi-select */}
-            <div className="grid gap-2.5">
-              <div className="flex items-center justify-between">
-                <Label>خزمەتگوزارییەکانی ئەم وەستایە * ({selectedServices.length} هەڵبژێردراوە)</Label>
+                <div className="grid gap-1">
+                  <Label htmlFor="tech-bio" className="text-xs">کورتەی ئەزموون و کارەکان</Label>
+                  <Textarea
+                    id="tech-bio"
+                    rows={2}
+                    value={bio}
+                    onChange={(e) => setBio(e.target.value)}
+                    placeholder="بۆ نموونە: زیاتر لە 6 ساڵ ئەزموون لە چاککردنەوەی بۆردی کارەبا و هێڵی ماڵان..."
+                    className="min-h-16 resize-none rounded-xl"
+                  />
+                </div>
               </div>
-              <div className="grid gap-3 rounded-2xl border border-border/80 bg-muted/30 p-3.5 dark:border-white/10 dark:bg-zinc-900/60">
-                {categories.map((cat) => {
-                  const catServices = services.filter((s) => s.categoryId === cat.id && s.isActive);
-                  if (catServices.length === 0) return null;
-                  const allIn = catServices.every((s) => selectedServices.includes(s.id));
-                  return (
-                    <div key={cat.id} className="grid gap-2">
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-foreground">{cat.nameKu}</span>
-                        <button
-                          type="button"
-                          onClick={() => toggleCategoryServices(cat.id)}
-                          className="text-[11px] font-semibold text-brand hover:underline dark:text-[#7da0ff]"
-                        >
-                          {allIn ? "لابردنی هەموو" : "هەڵبژاردنی هەموو"}
-                        </button>
-                      </div>
-                      <div className="flex flex-wrap gap-1.5">
-                        {catServices.map((svc) => {
-                          const checked = selectedServices.includes(svc.id);
-                          return (
+
+              {/* Left column (RTL end): Services + Verification & Availability */}
+              <div className="flex h-full flex-col gap-3">
+                <div className="flex flex-1 flex-col gap-1.5">
+                  <div className="flex items-center justify-between">
+                    <Label className="text-xs">خزمەتگوزارییەکانی ئەم وەستایە *</Label>
+                    <span className="rounded-full bg-brand/10 px-2.5 py-0.5 text-[11px] font-bold text-brand tabular-nums dark:bg-brand/20 dark:text-[#7da0ff]">
+                      {selectedServices.length} هەڵبژێردراوە
+                    </span>
+                  </div>
+                  <div className="grid max-h-[290px] flex-1 gap-3 overflow-y-auto rounded-2xl border border-border/80 bg-muted/30 p-3.5 no-scrollbar dark:border-white/10 dark:bg-zinc-900/60">
+                    {categories.map((cat) => {
+                      const catServices = services.filter((s) => s.categoryId === cat.id && s.isActive);
+                      if (catServices.length === 0) return null;
+                      const allIn = catServices.every((s) => selectedServices.includes(s.id));
+                      return (
+                        <div key={cat.id} className="grid gap-1.5">
+                          <div className="flex items-center justify-between">
+                            <span className="text-xs font-bold text-foreground">{cat.nameKu}</span>
                             <button
-                              key={svc.id}
                               type="button"
-                              onClick={() => toggleService(svc.id)}
-                              className={cn(
-                                "rounded-full border px-3 py-1 text-xs font-medium transition-colors",
-                                checked
-                                  ? "border-brand bg-brand text-white"
-                                  : "border-border/80 bg-white text-muted-foreground hover:border-brand/40 hover:text-foreground dark:border-white/12 dark:bg-zinc-950",
-                              )}
+                              onClick={() => toggleCategoryServices(cat.id)}
+                              className="text-[11px] font-semibold text-brand hover:underline dark:text-[#7da0ff]"
                             >
-                              {svc.titleKu}
+                              {allIn ? "لابردنی هەموو" : "هەڵبژاردنی هەموو"}
                             </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  );
-                })}
+                          </div>
+                          <div className="flex flex-wrap gap-1.5">
+                            {catServices.map((svc) => {
+                              const checked = selectedServices.includes(svc.id);
+                              return (
+                                <button
+                                  key={svc.id}
+                                  type="button"
+                                  onClick={() => toggleService(svc.id)}
+                                  className={cn(
+                                    "rounded-full border px-2.5 py-1 text-xs font-medium transition-colors",
+                                    checked
+                                      ? "border-brand bg-brand text-white"
+                                      : "border-border/80 bg-white text-muted-foreground hover:border-brand/40 hover:text-foreground dark:border-white/12 dark:bg-zinc-950",
+                                  )}
+                                >
+                                  {svc.titleKu}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="grid gap-2">
+                  <label className="flex h-10 cursor-pointer items-center gap-2.5 rounded-xl border border-border/80 bg-muted/20 px-3.5 text-xs font-semibold dark:border-white/12 dark:bg-zinc-900/40">
+                    <input
+                      type="checkbox"
+                      checked={isVerified}
+                      onChange={(e) => setIsVerified(e.target.checked)}
+                      className="size-4 accent-brand"
+                    />
+                    پشتڕاستکراوە (لە وێبسایت دەردەکەوێت)
+                  </label>
+                  <label className="flex h-10 cursor-pointer items-center gap-2.5 rounded-xl border border-border/80 bg-muted/20 px-3.5 text-xs font-semibold dark:border-white/12 dark:bg-zinc-900/40">
+                    <input
+                      type="checkbox"
+                      checked={isAvailable}
+                      disabled={!isVerified}
+                      onChange={(e) => setIsAvailable(e.target.checked)}
+                      className="size-4 accent-brand"
+                    />
+                    ئێستا بەردەستە بۆ کار
+                  </label>
+                </div>
               </div>
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-2">
-              <label className="flex h-11 cursor-pointer items-center gap-2.5 rounded-xl border border-border/80 px-3.5 text-sm font-medium dark:border-white/12">
-                <input
-                  type="checkbox"
-                  checked={isVerified}
-                  onChange={(e) => setIsVerified(e.target.checked)}
-                  className="size-4 accent-brand"
-                />
-                پشتڕاستکراوە (لە وێبسایت دەردەکەوێت)
-              </label>
-              <label className="flex h-11 cursor-pointer items-center gap-2.5 rounded-xl border border-border/80 px-3.5 text-sm font-medium dark:border-white/12">
-                <input
-                  type="checkbox"
-                  checked={isAvailable}
-                  disabled={!isVerified}
-                  onChange={(e) => setIsAvailable(e.target.checked)}
-                  className="size-4 accent-brand"
-                />
-                ئێستا بەردەستە بۆ کار
-              </label>
-            </div>
-
-            <DialogFooter className="gap-2 pt-2">
-              <Button type="button" variant="outline" onClick={() => setDialogOpen(false)} className="rounded-xl">
+            <DialogFooter className="gap-2 border-t border-border/70 pt-3 dark:border-white/10">
+              <Button type="button" variant="outline" onClick={() => setDialogOpen(false)} className="rounded-full px-5">
                 پاشگەزبوونەوە
               </Button>
-              <Button type="submit" disabled={pending || selectedServices.length === 0} className="rounded-xl">
+              <Button type="submit" disabled={pending || selectedServices.length === 0} className="rounded-full px-6">
                 {pending && <Loader2 className="animate-spin" />}
                 {editing ? "پاشەکەوتکردنی گۆڕانکاری" : "زیادکردنی وەستا"}
               </Button>

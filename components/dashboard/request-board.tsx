@@ -66,11 +66,11 @@ export function RequestBoard({ bookings, perspective, openBookings = [] }: Reque
   }, [tab, openBookings, bookings, query]);
 
   return (
-    <div className="grid gap-6">
+    <div className="grid min-w-0 gap-6">
       <RequestStats bookings={bookings} perspective={perspective} openCount={openBookings.length} />
 
-      <div className="flex flex-col gap-3 rounded-3xl border border-border/80 bg-white p-3 lg:flex-row lg:items-center lg:justify-between dark:border-white/12 dark:bg-zinc-950">
-        <Tabs value={tab} onValueChange={(v) => setTab(v as TabKey)} className="w-full lg:w-auto">
+      <div className="flex min-w-0 flex-col gap-3 rounded-3xl border border-border/80 bg-white p-3 lg:flex-row lg:items-center lg:justify-between dark:border-white/12 dark:bg-zinc-950">
+        <Tabs value={tab} onValueChange={(v) => setTab(v as TabKey)} className="w-full min-w-0 lg:w-auto">
           <TabsList className="no-scrollbar h-10! w-full justify-start overflow-x-auto rounded-2xl bg-muted/60 p-1 lg:w-auto dark:bg-zinc-900">
             {tabs.map((key) => (
               <TabsTrigger key={key} value={key} className="flex-none rounded-xl px-3">

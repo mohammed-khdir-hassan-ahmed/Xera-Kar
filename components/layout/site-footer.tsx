@@ -35,18 +35,22 @@ export function SiteFooter() {
           ))}
         </FooterColumn>
 
-        <FooterColumn title="پەیوەندی">
+        <FooterColumn title="شا سۆفت">
           <li className="flex items-center gap-2 text-sm text-muted-foreground">
             <Phone className="size-4 text-brand" />
-            <span dir="ltr">0750 000 0000</span>
+            <a href="tel:07719776307" dir="ltr" className="tabular-nums transition-colors hover:text-brand">
+              07719776307
+            </a>
           </li>
           <li className="flex items-center gap-2 text-sm text-muted-foreground">
             <Mail className="size-4 text-brand" />
-            <span dir="ltr">support@xerakar.app</span>
+            <a href="mailto:hamakhdir494@gmail.com" dir="ltr" className="transition-colors hover:text-brand">
+              hamakhdir494@gmail.com
+            </a>
           </li>
           <li className="flex items-center gap-2 text-sm text-muted-foreground">
             <MapPin className="size-4 text-brand" />
-            هەولێر، هەرێمی کوردستان
+            سلێمانی - قەڵادزێ
           </li>
         </FooterColumn>
       </div>
