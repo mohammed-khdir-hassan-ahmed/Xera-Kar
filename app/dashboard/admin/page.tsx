@@ -56,19 +56,19 @@ async function AdminDashboard() {
         <StatCard
           label="کڕیارەکان"
           value={userCounts.CUSTOMER}
-          icon={Users}
+          icon={<Users className="size-6" />}
           hint={`کۆی هەژمارەکان: ${allUsers.length}`}
         />
         <StatCard
           label="وەستا و تەکنیکارەکان"
           value={userCounts.TECHNICIAN}
-          icon={HardHat}
+          icon={<HardHat className="size-6" />}
           hint={unverified ? `${unverified} چاوەڕێی پشتڕاستکردنەوەن` : `${technicians.filter((t) => t.isAvailable).length} ئێستا بەردەستن`}
         />
         <StatCard
           label="کۆی داواکارییەکان"
           value={totalBookings}
-          icon={ClipboardList}
+          icon={<ClipboardList className="size-6" />}
           tone="bg-violet-500/12 text-violet-600 dark:text-violet-300"
           hint={`${bookingCounts.COMPLETED} تەواوکراو · ${bookingCounts.PENDING} چاوەڕوانی`}
         />
@@ -76,7 +76,7 @@ async function AdminDashboard() {
           label="داهاتی کاری تەواوکراو"
           value={totalRevenue}
           suffix="د.ع"
-          icon={Wallet}
+          icon={<Wallet className="size-6" />}
           tone="bg-emerald-500/12 text-emerald-600 dark:text-emerald-300"
           hint={`${categories.filter((c) => c.isActive).length} پسپۆڕی · ${services.filter((s) => s.isActive).length} خزمەتگوزاری`}
         />
