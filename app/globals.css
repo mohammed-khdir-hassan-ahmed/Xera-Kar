@@ -177,9 +177,12 @@
       /* Native touch momentum scrolling on iOS/Android feels stuck when CSS smooth scroll is active */
       scroll-behavior: auto;
     }
-    /* Prevent iOS Safari from auto-zooming when focusing Clerk auth inputs */
+    /* Keep input text compact & clean on mobile and iPad (viewport maximum-scale=1 prevents auto-zoom) */
+    input,
+    textarea,
+    select,
     .cl-formFieldInput {
-      font-size: 16px !important;
+      font-size: 13px !important;
     }
   }
   html::-webkit-scrollbar,

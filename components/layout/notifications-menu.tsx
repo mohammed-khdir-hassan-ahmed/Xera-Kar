@@ -181,37 +181,57 @@ export function NotificationsMenu({
           )}
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-[22rem] rounded-2xl p-0">
-        <div className="flex items-center justify-between border-b px-4 py-3">
-          <div className="flex items-center gap-2">
-            <p className="font-bold text-foreground">ئاگادارکردنەوەکان</p>
+      <PopoverContent
+        align="end"
+        sideOffset={10}
+        collisionPadding={12}
+        className="w-[min(calc(100vw-1.5rem),23rem)] overflow-hidden rounded-3xl border border-border/80 bg-white/95 p-0 shadow-2xl shadow-black/10 backdrop-blur-xl dark:border-white/12 dark:bg-zinc-950/95 dark:shadow-black/80"
+      >
+        <div className="flex items-center justify-between border-b border-border/70 px-4 py-3.5 dark:border-white/10">
+          <div className="flex items-center gap-2.5">
+            <span className="grid size-8 place-items-center rounded-xl bg-brand/10 text-brand dark:bg-brand/20 dark:text-[#7da0ff]">
+              <BellRing className="size-4" />
+            </span>
+            <p className="text-sm font-bold text-foreground">ئاگادارکردنەوەکان</p>
             {unreadCount > 0 && (
-              <span className="rounded-full bg-brand/10 px-2 py-0.5 text-[11px] font-bold text-brand tabular-nums dark:bg-brand/25 dark:text-brand-100">
+              <span className="rounded-full bg-brand px-2 py-0.5 text-[11px] font-bold text-white tabular-nums">
                 {unreadCount}
               </span>
             )}
           </div>
           {unreadCount > 0 && (
-            <Button variant="ghost" size="xs" disabled={pending} onClick={markAllRead}>
-              {pending ? <Loader2 className="animate-spin" /> : <CheckCheck />}
-              هەمووی خوێندرایەوە
+            <Button
+              variant="ghost"
+              size="xs"
+              disabled={pending}
+              onClick={markAllRead}
+              className="rounded-full text-xs text-brand hover:bg-brand/10 hover:text-brand dark:text-[#7da0ff]"
+            >
+              {pending ? <Loader2 className="animate-spin" /> : <CheckCheck className="size-3.5" />}
+              خوێندرایەوە
             </Button>
           )}
         </div>
 
         {browserPerm === "default" && (
-          <div className="flex items-center justify-between gap-2 border-b bg-brand/5 px-4 py-2 text-xs dark:bg-brand/15">
-            <span className="text-muted-foreground">ئاگادارکردنەوەی دەستبەجێی وێبگەڕ چالاک بکە</span>
-            <Button type="button" size="xs" variant="outline" onClick={enableBrowserNotifications} className="h-7 rounded-full">
+          <div className="flex items-center justify-between gap-2 border-b border-border/70 bg-brand/6 px-4 py-2.5 text-xs dark:border-white/10 dark:bg-brand/15">
+            <span className="text-foreground/80">ئاگادارکردنەوەی دەستبەجێ چالاک بکە</span>
+            <Button type="button" size="xs" onClick={enableBrowserNotifications} className="h-7 rounded-full px-3 text-[11px]">
               چالاککردن
             </Button>
           </div>
         )}
 
         {items.length === 0 ? (
-          <p className="px-4 py-10 text-center text-sm text-muted-foreground">هیچ ئاگادارکردنەوەیەک نییە</p>
+          <div className="flex flex-col items-center gap-2 px-4 py-10 text-center">
+            <span className="grid size-12 place-items-center rounded-2xl bg-muted text-muted-foreground dark:bg-zinc-900">
+              <Bell className="size-5" />
+            </span>
+            <p className="text-sm font-semibold text-foreground">هیچ ئاگادارکردنەوەیەک نییە</p>
+            <p className="text-xs text-muted-foreground">هەر کات داواکاری یان گۆڕانکارییەک هەبوو لێرە دەردەکەوێت.</p>
+          </div>
         ) : (
-          <ul className="no-scrollbar max-h-96 divide-y overflow-y-auto">
+          <ul className="no-scrollbar grid max-h-[min(65dvh,24rem)] gap-1.5 overflow-y-auto p-2">
             {items.map((n) => {
               const handleSelect = () => {
                 if (!n.isRead) markOneRead(n.id);
@@ -220,15 +240,22 @@ export function NotificationsMenu({
               const body = (
                 <div
                   className={cn(
-                    "flex gap-3 px-4 py-3 text-start transition-colors hover:bg-muted/60",
-                    !n.isRead && "bg-brand/6 dark:bg-brand/15",
+                    "flex items-start gap-3 rounded-2xl border p-3 text-start transition-colors hover:bg-muted/60 dark:hover:bg-zinc-900",
+                    n.isRead
+                      ? "border-transparent bg-transparent"
+                      : "border-brand/20 bg-brand/[0.06] dark:border-brand/30 dark:bg-brand/15",
                   )}
                 >
-                  <span className={cn("mt-1.5 size-2 shrink-0 rounded-full", n.isRead ? "bg-transparent" : "bg-brand")} />
-                  <div className="min-w-0 space-y-0.5">
-                    <p className="text-sm font-bold text-foreground">{n.titleKu}</p>
+                  <span
+                    className={cn(
+                      "mt-1.5 size-2.5 shrink-0 rounded-full",
+                      n.isRead ? "bg-border dark:bg-white/15" : "bg-brand ring-4 ring-brand/15",
+                    )}
+                  />
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <p className="text-xs leading-snug font-bold text-foreground sm:text-sm">{n.titleKu}</p>
                     <p className="text-xs leading-relaxed text-muted-foreground">{n.messageKu}</p>
-                    <p className="text-[11px] text-muted-foreground/80 tabular-nums">{formatDateTime(n.createdAt)}</p>
+                    <p className="text-[10px] font-medium text-muted-foreground/75 tabular-nums">{formatDateTime(n.createdAt)}</p>
                   </div>
                 </div>
               );

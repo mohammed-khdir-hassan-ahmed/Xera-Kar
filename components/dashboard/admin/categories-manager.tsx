@@ -110,7 +110,7 @@ export function CategoriesManager({ categories }: CategoriesManagerProps) {
             پسپۆڕی نوێ زیاد بکە (وەک سپلیت، بۆیاخچێتی، دارتاشی...) تا یەکسەر لە وێبسایت و فۆڕمەکاندا دەربکەوێت.
           </p>
         </div>
-        <Button onClick={openCreate} className="rounded-full px-5 shadow-sm shadow-brand/20">
+        <Button onClick={openCreate} className="w-full rounded-full px-5 shadow-sm shadow-brand/20 sm:w-auto">
           <Plus className="size-4" />
           زیادکردنی پسپۆڕی نوێ
         </Button>
