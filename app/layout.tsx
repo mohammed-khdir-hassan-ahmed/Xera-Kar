@@ -1,10 +1,12 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 import { ClerkProvider } from "@clerk/nextjs";
 import { fontSirwan } from "@/public/fonts";
 import { DirectionProvider } from "@/components/ui/direction";
 import { Toaster } from "@/components/ui/sonner";
 import { KurdishValidityProvider } from "@/components/shared/kurdish-validity";
 import { ThemeProvider } from "@/components/shared/theme-provider";
+import { TopProgressBar } from "@/components/shared/top-progress-bar";
 import { kuLocalization } from "@/lib/clerk-localization";
 import { APP_NAME, APP_TAGLINE } from "@/lib/constants";
 import "./globals.css";
@@ -50,6 +52,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
             <DirectionProvider dir="rtl">
+              <Suspense fallback={null}>
+                <TopProgressBar />
+              </Suspense>
               <KurdishValidityProvider />
               {children}
               <Toaster position="top-center" dir="rtl" richColors closeButton />

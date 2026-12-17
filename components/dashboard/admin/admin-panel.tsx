@@ -89,24 +89,24 @@ export function AdminPanel({
       )}
 
       <Tabs value={tab} onValueChange={(v) => setTab(v as AdminTab)} dir="rtl" className="grid min-w-0 gap-6">
-        <div className="min-w-0 overflow-hidden rounded-3xl border border-border/80 bg-white p-1.5 sm:p-2 dark:border-white/12 dark:bg-zinc-950">
-          <TabsList className="no-scrollbar flex h-auto! w-full max-w-full justify-start gap-1 overflow-x-auto rounded-2xl bg-muted/60 p-1.5 dark:bg-zinc-900">
+        <div className="min-w-0 overflow-hidden">
+          <TabsList className="no-scrollbar flex h-auto! w-fit max-w-full justify-start gap-1 overflow-x-auto rounded-full border border-border/80 bg-white p-1.5 shadow-xs dark:border-white/12 dark:bg-zinc-950">
             {tabs.map((item) => {
               const Icon = item.icon;
               return (
                 <TabsTrigger
                   key={item.value}
                   value={item.value}
-                  className="h-9 flex-none gap-1.5 rounded-xl px-3 text-xs font-semibold data-[state=active]:bg-white data-[state=active]:text-foreground data-[state=active]:shadow-xs sm:h-10 sm:gap-2 sm:px-4 sm:text-sm dark:data-[state=active]:bg-zinc-950"
+                  className="group h-9 flex-none gap-1.5 rounded-full px-3.5 text-xs font-semibold text-muted-foreground transition-all hover:text-foreground data-[state=active]:bg-brand data-[state=active]:text-white data-[state=active]:shadow-sm data-[state=active]:shadow-brand/25 sm:h-10 sm:gap-2 sm:px-4 sm:text-sm dark:data-[state=active]:bg-brand dark:data-[state=active]:text-white"
                 >
-                  <Icon className="size-4 text-brand dark:text-[#7da0ff]" />
+                  <Icon className="size-4 text-brand group-data-[state=active]:text-white dark:text-[#7da0ff]" />
                   <span>{item.label}</span>
                   <span
                     className={cn(
-                      "rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums",
+                      "rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums transition-colors",
                       item.alertCount
-                        ? "bg-brand text-white"
-                        : "bg-background/80 text-muted-foreground dark:bg-zinc-800",
+                        ? "bg-brand text-white group-data-[state=active]:bg-white/20"
+                        : "bg-muted text-muted-foreground group-data-[state=active]:bg-white/20 group-data-[state=active]:text-white dark:bg-zinc-900",
                     )}
                   >
                     {item.alertCount ? `${item.count} · ${item.alertCount}!` : item.count}

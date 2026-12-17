@@ -124,18 +124,18 @@ export function CategoriesManager({ categories }: CategoriesManagerProps) {
             <div
               key={cat.id}
               className={cn(
-                "flex flex-col gap-3 rounded-3xl border border-border/80 bg-white p-5 transition-all hover:border-brand/35 dark:border-white/12 dark:bg-zinc-950",
+                "group flex flex-col gap-3.5 rounded-3xl border border-border/80 bg-white p-5 shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-lg hover:shadow-brand/6 dark:border-white/12 dark:bg-zinc-950 dark:hover:shadow-black/60",
                 !cat.isActive && "opacity-65",
               )}
             >
               <div className="flex items-start justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-brand/10 text-brand dark:bg-brand/20 dark:text-[#7da0ff]">
-                    <CategoryIcon name={cat.iconName} className="size-5" />
+                <div className="flex items-center gap-3.5">
+                  <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-brand/10 text-brand ring-1 ring-brand/15 transition-colors group-hover:bg-brand group-hover:text-white dark:bg-brand/20 dark:text-[#7da0ff]">
+                    <CategoryIcon name={cat.iconName} className="size-5.5" />
                   </span>
                   <div>
-                    <h3 className="font-bold text-foreground">{cat.nameKu}</h3>
-                    <p dir="ltr" className="text-start font-mono text-xs text-muted-foreground">
+                    <h3 className="text-base font-bold text-foreground">{cat.nameKu}</h3>
+                    <p dir="ltr" className="text-start font-mono text-[11px] text-muted-foreground">
                       /{cat.slug}
                     </p>
                   </div>
@@ -144,8 +144,8 @@ export function CategoriesManager({ categories }: CategoriesManagerProps) {
                   variant="outline"
                   className={
                     cat.isActive
-                      ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
-                      : "border-border bg-muted text-muted-foreground"
+                      ? "rounded-full border-emerald-500/30 bg-emerald-500/10 px-2.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300"
+                      : "rounded-full border-border bg-muted px-2.5 text-[11px] text-muted-foreground"
                   }
                 >
                   {cat.isActive ? "چالاک" : "ناچالاک"}
@@ -156,16 +156,23 @@ export function CategoriesManager({ categories }: CategoriesManagerProps) {
                 <p className="line-clamp-2 text-xs leading-relaxed text-muted-foreground">{cat.descriptionKu}</p>
               )}
 
-              <div className="mt-auto flex items-center justify-between border-t border-border/60 pt-3 text-xs dark:border-white/10">
-                <div className="flex items-center gap-3 text-muted-foreground tabular-nums">
-                  <span>{cat.serviceCount} خزمەتگوزاری</span>
-                  <span>·</span>
-                  <span>{cat.technicianCount} وەستا</span>
-                  <span>·</span>
-                  <span>#{cat.sortOrder}</span>
+              <div className="mt-auto flex items-center justify-between border-t border-border/60 pt-3.5 text-xs dark:border-white/10">
+                <div className="flex flex-wrap items-center gap-1.5 tabular-nums">
+                  <span className="rounded-full bg-muted/60 px-2.5 py-0.5 text-[11px] font-medium text-foreground dark:bg-zinc-900">
+                    {cat.serviceCount} خزمەتگوزاری
+                  </span>
+                  <span className="rounded-full bg-muted/60 px-2.5 py-0.5 text-[11px] font-medium text-foreground dark:bg-zinc-900">
+                    {cat.technicianCount} وەستا
+                  </span>
                 </div>
                 <div className="flex items-center gap-1">
-                  <Button variant="ghost" size="icon-sm" onClick={() => openEdit(cat)} aria-label="دەستکاری">
+                  <Button
+                    variant="outline"
+                    size="icon-sm"
+                    onClick={() => openEdit(cat)}
+                    aria-label="دەستکاری"
+                    className="rounded-xl"
+                  >
                     <Pencil className="size-3.5" />
                   </Button>
                   <Button
@@ -173,7 +180,7 @@ export function CategoriesManager({ categories }: CategoriesManagerProps) {
                     size="icon-sm"
                     onClick={() => setDeleting(cat)}
                     aria-label="سڕینەوە"
-                    className="text-rose-600 hover:bg-rose-500/10 hover:text-rose-700"
+                    className="rounded-xl text-rose-600 hover:bg-rose-500/10 hover:text-rose-700 dark:text-rose-400"
                   >
                     <Trash2 className="size-3.5" />
                   </Button>

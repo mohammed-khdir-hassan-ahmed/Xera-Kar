@@ -229,6 +229,44 @@
   }
 }
 
+/* Sleek animated bottom progress bar on Sonner toast alerts */
+@keyframes toast-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+[data-sonner-toast] {
+  position: relative;
+  overflow: hidden !important;
+}
+
+[data-sonner-toast]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 3px;
+  background: var(--brand);
+  transform-origin: right;
+  animation: toast-progress 4s linear forwards;
+}
+
+[data-sonner-toast][data-type="success"]::after {
+  background: #10b981;
+}
+
+[data-sonner-toast][data-type="error"]::after {
+  background: #f43f5e;
+}
+
+[data-sonner-toast][data-type="warning"]::after {
+  background: #f59e0b;
+}
+
 @utility no-scrollbar {
   scrollbar-width: none;
   &::-webkit-scrollbar {

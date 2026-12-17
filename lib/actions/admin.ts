@@ -77,17 +77,32 @@ export async function adminCreateCategoryAction(input: {
     return { ok: false, message: "پسپۆڕییەک بەم ناوە یان کۆدە پێشتر هەیە" };
   }
 
-  await db.insert(serviceCategories).values({
-    nameKu: data.nameKu,
-    slug: data.slug,
-    iconName: data.iconName,
-    descriptionKu: data.descriptionKu || null,
-    sortOrder: data.sortOrder,
-    isActive: data.isActive,
-  });
+  const categoryId = randomUUID();
+  await db.batch([
+    db.insert(serviceCategories).values({
+      id: categoryId,
+      nameKu: data.nameKu,
+      slug: data.slug,
+      iconName: data.iconName,
+      descriptionKu: data.descriptionKu || null,
+      sortOrder: data.sortOrder,
+      isActive: data.isActive,
+    }),
+    // Auto-create a default general service so the new specialty is immediately selectable for technicians & bookings
+    db.insert(services).values({
+      categoryId,
+      titleKu: `خزمەتگوزاریی گشتیی ${data.nameKu}`,
+      descriptionKu: data.descriptionKu || `پشکنین و چاککردنەوەی گشتی لە بواری ${data.nameKu}`,
+      estimatedPriceMin: 15000,
+      estimatedPriceMax: 35000,
+      currency: "IQD",
+      estimatedDurationMinutes: 45,
+      isActive: true,
+    }),
+  ]);
 
   invalidateAll();
-  return { ok: true, message: `پسپۆڕی «${data.nameKu}» بە سەرکەوتوویی زیاد کرا` };
+  return { ok: true, message: `پسپۆڕی «${data.nameKu}» و خزمەتگوزارییە بنەڕەتییەکەی زیاد کران` };
 }
 
 export async function adminUpdateCategoryAction(input: {
