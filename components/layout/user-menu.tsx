@@ -23,7 +23,7 @@ export function UserMenu({ user }: { user: SessionUser }) {
         : "بەدواداچوونی داواکارییەکانم";
 
   return (
-    <DropdownMenu dir="rtl">
+    <DropdownMenu dir="rtl" modal={false}>
       <DropdownMenuTrigger asChild>
         <button
           type="button"
@@ -106,12 +106,18 @@ export function UserMenu({ user }: { user: SessionUser }) {
         <SignOutButton redirectUrl="/">
           <DropdownMenuItem
             variant="destructive"
-            className="flex cursor-pointer items-center gap-3 rounded-2xl px-2.5 py-2.5 text-rose-600 focus:bg-rose-500/10 focus:text-rose-600 dark:text-rose-400 dark:focus:bg-rose-500/15 dark:focus:text-rose-300"
+            className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl px-2.5 py-2.5 text-rose-600 focus:bg-rose-500/10 focus:text-rose-600 dark:text-rose-400 dark:focus:bg-rose-500/15 dark:focus:text-rose-300"
           >
-            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-rose-500/10 text-rose-600 dark:bg-rose-500/20 dark:text-rose-400">
-              <LogOut className="size-4 rtl:-scale-x-100" />
+            <span className="flex items-center gap-2.5">
+              <UserAvatar
+                name={user.fullName}
+                src={user.avatarUrl}
+                className="size-8 ring-1 ring-rose-500/30"
+                fallbackClassName="bg-brand text-[11px] font-bold text-white"
+              />
+              <span className="text-sm font-semibold">چوونەدەرەوە</span>
             </span>
-            <span className="text-sm font-semibold">چوونەدەرەوە</span>
+            <LogOut className="size-4 rtl:-scale-x-100" />
           </DropdownMenuItem>
         </SignOutButton>
       </DropdownMenuContent>

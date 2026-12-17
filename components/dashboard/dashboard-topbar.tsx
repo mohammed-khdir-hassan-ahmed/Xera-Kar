@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Plus } from "lucide-react";
 import { HeaderAuth } from "@/components/layout/header-auth";
-import { MobileNav } from "@/components/layout/mobile-nav";
+import { MobileNavServer } from "@/components/layout/mobile-nav-server";
 import { MAIN_NAV } from "@/components/layout/nav-config";
 import { NavLinks } from "@/components/layout/nav-links";
 import { LogoMark } from "@/components/shared/logo";
@@ -40,7 +40,9 @@ export function DashboardTopbar() {
             <NewBookingButton />
             <HeaderAuth />
           </Suspense>
-          <MobileNav />
+          <Suspense fallback={<Skeleton className="size-10 rounded-full md:hidden" />}>
+            <MobileNavServer />
+          </Suspense>
         </div>
       </div>
     </header>

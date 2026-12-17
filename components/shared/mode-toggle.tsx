@@ -26,7 +26,7 @@ export function ModeToggle({ className }: ModeToggleProps) {
   ] as const;
 
   return (
-    <DropdownMenu dir="rtl">
+    <DropdownMenu dir="rtl" modal={false}>
       <DropdownMenuTrigger asChild>
         <Button
           variant="outline"
@@ -49,8 +49,8 @@ export function ModeToggle({ className }: ModeToggleProps) {
           return (
             <DropdownMenuItem
               key={item.value}
-              onClick={() => setTheme(item.value)}
-              className="flex items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-sm font-medium"
+              onSelect={() => setTheme(item.value)}
+              className="flex cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-sm font-medium"
             >
               <span className="flex items-center gap-2">
                 <Icon className="size-4 text-muted-foreground" />

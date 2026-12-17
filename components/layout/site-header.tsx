@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { HeaderAuth } from "@/components/layout/header-auth";
-import { MobileNav } from "@/components/layout/mobile-nav";
+import { MobileNavServer } from "@/components/layout/mobile-nav-server";
 import { MAIN_NAV } from "@/components/layout/nav-config";
 import { NavLinks } from "@/components/layout/nav-links";
 import { LogoMark } from "@/components/shared/logo";
@@ -55,7 +55,7 @@ export function SiteHeader() {
           </Suspense>
 
           <Suspense fallback={<Skeleton className="size-10 rounded-full md:hidden" />}>
-            <MobileNav />
+            <MobileNavServer />
           </Suspense>
         </div>
       </div>

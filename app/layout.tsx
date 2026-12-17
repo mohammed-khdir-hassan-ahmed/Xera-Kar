@@ -54,7 +54,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             },
           }}
         >
-          <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
+          <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
             <DirectionProvider dir="rtl">
               <Suspense fallback={null}>
                 <TopProgressBar />
