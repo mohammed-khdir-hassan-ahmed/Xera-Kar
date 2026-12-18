@@ -1,8 +1,8 @@
 "use client";
 
-import { CheckCircle2, Loader2, MessageCircle } from "lucide-react";
+import { useClerk } from "@clerk/nextjs";
+import { ArrowLeft, ArrowRight, CheckCircle2, Clock, Loader2, LogOut } from "lucide-react";
 import { useState } from "react";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { AuthAlert, AuthField, authPrimaryButtonClass } from "@/components/auth/auth-field";
@@ -27,213 +27,195 @@ interface OnboardingFormProps {
   next?: string;
 }
 
-/** One-time profile step after signing up with Clerk, with Meta WhatsApp OTP phone verification. */
+/**
+ * 2-step onboarding after first-time Google / Facebook / Apple / Email sign-up:
+ * Step 1: Choose role (Customer vs Technician)
+ * Step 2: Fill profile details (with a Back button to Step 1)
+ */
 export function OnboardingForm({ email, defaultName, defaultRole = "CUSTOMER", categories, next }: OnboardingFormProps) {
+  const clerk = useClerk();
   const { state, onSubmit, pending, errors } = useFormAction(completeOnboardingAction, initialState);
+  const [step, setStep] = useState<1 | 2>(1);
+  const [signingOut, setSigningOut] = useState(false);
   const [role, setRole] = useState<"CUSTOMER" | "TECHNICIAN">((state.values?.role as "TECHNICIAN") ?? defaultRole);
   const [city, setCity] = useState(state.values?.city ?? "");
   const [categorySlug, setCategorySlug] = useState(state.values?.categorySlug ?? "");
 
-  // WhatsApp OTP state
-  const [phone, setPhone] = useState(state.values?.phone ?? "");
-  const [otpSent, setOtpSent] = useState(false);
-  const [otpCode, setOtpCode] = useState("");
-  const [phoneVerified, setPhoneVerified] = useState(false);
-  const [otpSending, setOtpSending] = useState(false);
-  const [otpVerifying, setOtpVerifying] = useState(false);
-
-  const handlePhoneChange = (val: string) => {
-    setPhone(val);
-    if (phoneVerified) {
-      setPhoneVerified(false);
-      setOtpSent(false);
-      setOtpCode("");
-    }
-  };
-
-  const handleSendWhatsAppOtp = async () => {
-    const cleaned = phone.replace(/\D/g, "");
-    if (!/^07\d{9}$/.test(cleaned)) {
-      toast.error("ژمارەی مۆبایل دەبێت 11 ژمارە بێت و بە 07 دەست پێبکات");
-      return;
-    }
-    setOtpSending(true);
-    try {
-      const res = await fetch("/api/otp/whatsapp/send", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ phone: cleaned }),
-      });
-      const data = (await res.json().catch(() => null)) as { ok?: boolean; message?: string } | null;
-      if (res.ok && data?.ok) {
-        setOtpSent(true);
-        toast.success(data.message ?? "کۆد نێردرا بۆ واتسئەپەکەت");
-      } else {
-        toast.error(data?.message ?? "نەتوانرا کۆد بنێردرێت");
-      }
-    } catch {
-      toast.error("هەڵەی پەیوەندی ڕوویدا");
-    } finally {
-      setOtpSending(false);
-    }
-  };
-
-  const handleVerifyWhatsAppOtp = async () => {
-    const code = otpCode.replace(/\D/g, "");
-    if (code.length !== 6) {
-      toast.error("تکایە کۆدە 6 ژمارەییەکە بە تەواوی بنووسە");
-      return;
-    }
-    setOtpVerifying(true);
-    try {
-      const res = await fetch("/api/otp/whatsapp/verify", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ phone: phone.replace(/\D/g, ""), code }),
-      });
-      const data = (await res.json().catch(() => null)) as { ok?: boolean; message?: string } | null;
-      if (res.ok && data?.ok) {
-        setPhoneVerified(true);
-        setOtpSent(false);
-        toast.success(data.message ?? "ژمارە مۆبایل پشتڕاست کرایەوە");
-      } else {
-        toast.error(data?.message ?? "کۆدەکە هەڵەیە");
-      }
-    } catch {
-      toast.error("هەڵەی پەیوەندی ڕوویدا");
-    } finally {
-      setOtpVerifying(false);
-    }
-  };
-
   return (
     <div className="w-full">
-      <h1 className="text-[1.7rem] leading-tight font-bold tracking-tight text-navy sm:text-3xl">تەنها یەک هەنگاوی ماوە</h1>
-      <p className="mt-2 text-[15px] text-slate-500">
-        هەژمارەکەت بە{" "}
-        <span dir="ltr" className="font-semibold text-navy">
-          {email}
-        </span>{" "}
-        دروست کرا. ئەم زانیاریانە پڕبکەرەوە تا دەست پێبکەیت.
-      </p>
+      {/* Step indicator */}
+      <div className="mb-5 flex items-center justify-center gap-2">
+        <span
+          className={cn(
+            "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold transition-colors",
+            step === 1 ? "bg-brand text-white" : "bg-brand/10 text-brand",
+          )}
+        >
+          {step > 1 ? <CheckCircle2 className="size-3.5" /> : "1"}
+          جۆری هەژمار
+        </span>
+        <span className="h-0.5 w-6 rounded-full bg-slate-200" />
+        <span
+          className={cn(
+            "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold transition-colors",
+            step === 2 ? "bg-brand text-white" : "bg-slate-100 text-slate-400",
+          )}
+        >
+          2
+          زانیارییەکان
+        </span>
+      </div>
 
-      <form onSubmit={onSubmit} noValidate className="mt-7 grid gap-4">
-        <AuthAlert message={state.message} ok={state.ok} />
-        {next && <input type="hidden" name="next" value={next} />}
+      {/* ==================== STEP 1: Choose Role ==================== */}
+      {step === 1 && (
+        <div className="grid gap-5">
+          <div className="space-y-1.5 text-center">
+            <h1 className="text-[1.6rem] leading-tight font-bold tracking-tight text-navy sm:text-2xl">
+              وەک کێ دەتەوێت داخڵ بیت؟
+            </h1>
+            <p className="text-xs leading-relaxed text-slate-500">
+              هەژمارەکەت بە{" "}
+              <span dir="ltr" className="font-semibold text-navy">
+                {email}
+              </span>{" "}
+              دروست کرا. ڕۆڵەکەت هەڵبژێرە بۆ بەردەوامبوون.
+            </p>
+          </div>
 
-        <RoleSelector value={role} onValueChange={setRole} />
+          <RoleSelector value={role} onValueChange={setRole} />
 
-        <AuthField id="fullName" label="ناوی تەواو" error={errors.fullName} showLabel>
-          <AuthInput
-            {...fieldA11y("fullName", errors.fullName)}
-            autoComplete="name"
-            placeholder="بۆ نموونە: ئاراس محەمەد"
-            defaultValue={state.values?.fullName ?? defaultName}
-          />
-        </AuthField>
+          {role === "TECHNICIAN" && (
+            <div className="flex items-start gap-2.5 rounded-2xl border border-amber-500/25 bg-amber-50/80 p-3.5 text-xs leading-relaxed text-amber-800">
+              <Clock className="mt-0.5 size-4 shrink-0 text-amber-600" />
+              <p>
+                دوای تەواوکردنی زانیارییەکان، هەژماری تەکنیکارەکەت لە دۆخی <b>چاوەڕوانیدا (Pending)</b> دەبێت تا بەڕێوەبەر قبوڵی دەکات.
+              </p>
+            </div>
+          )}
 
-        <AuthField id="phone" label="ژمارەی مۆبایل (واتسئەپ)" error={errors.phone} showLabel>
-          <div className="flex gap-2">
-            <AuthInput
-              {...fieldA11y("phone", errors.phone)}
-              ltr
-              type="tel"
-              inputMode="numeric"
-              autoComplete="tel"
-              placeholder="07XX XXX XXXX"
-              value={phone}
-              onChange={(e) => handlePhoneChange(e.target.value)}
-            />
-            {phoneVerified ? (
-              <span className="inline-flex h-12 shrink-0 items-center gap-1.5 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 text-xs font-bold text-emerald-700">
-                <CheckCircle2 className="size-4" />
-                پشتڕاستکرا
-              </span>
-            ) : (
+          <Button
+            type="button"
+            onClick={() => setStep(2)}
+            className={cn(authPrimaryButtonClass, "mt-1 rounded-full")}
+          >
+            بەردەوامبوون
+            <ArrowLeft className="size-4" />
+          </Button>
+
+          <button
+            type="button"
+            disabled={signingOut}
+            onClick={async () => {
+              setSigningOut(true);
+              await clerk.signOut({ redirectUrl: "/register" });
+            }}
+            className="mx-auto inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 transition-colors hover:text-navy disabled:opacity-50"
+          >
+            {signingOut ? <Loader2 className="size-3.5 animate-spin" /> : <LogOut className="size-3.5" />}
+            گەڕانەوە بۆ پەڕەی تۆماربوون (هەژمارێکی تر)
+          </button>
+        </div>
+      )}
+
+      {/* ==================== STEP 2: Profile Details ==================== */}
+      {step === 2 && (
+        <div>
+          <div className="space-y-1 text-center">
+            <h1 className="text-[1.6rem] leading-tight font-bold tracking-tight text-navy sm:text-2xl">
+              {role === "TECHNICIAN" ? "زانیارییەکانی تەکنیکار" : "زانیارییەکانی کڕیار"}
+            </h1>
+            <p className="text-xs text-slate-500">ئەم زانیاریانە پڕبکەرەوە تا هەژمارەکەت تەواو ببێت.</p>
+          </div>
+
+          <form onSubmit={onSubmit} noValidate className="mt-6 grid gap-4">
+            <AuthAlert message={state.message} ok={state.ok} />
+            <input type="hidden" name="role" value={role} />
+            {next && <input type="hidden" name="next" value={next} />}
+
+            <AuthField id="fullName" label="ناوی تەواو" error={errors.fullName} showLabel>
+              <AuthInput
+                {...fieldA11y("fullName", errors.fullName)}
+                autoComplete="name"
+                placeholder="بۆ نموونە: ئاراس محەمەد"
+                defaultValue={state.values?.fullName ?? defaultName}
+              />
+            </AuthField>
+
+            <AuthField id="phone" label="ژمارەی مۆبایل" error={errors.phone} showLabel>
+              <AuthInput
+                {...fieldA11y("phone", errors.phone)}
+                ltr
+                type="tel"
+                inputMode="numeric"
+                autoComplete="tel"
+                placeholder="07XX XXX XXXX"
+                defaultValue={state.values?.phone}
+              />
+            </AuthField>
+
+            <div className={cn("grid gap-4", role === "TECHNICIAN" && "@sm:grid-cols-2")}>
+              <AuthField id="city" label="شار" error={errors.city} showLabel>
+                <Select name="city" value={city} onValueChange={setCity}>
+                  <SelectTrigger id="city" aria-invalid={errors.city ? true : undefined} className={selectClass}>
+                    <SelectValue placeholder="شارەکەت هەڵبژێرە" />
+                  </SelectTrigger>
+                  <SelectContent position="popper">
+                    {CITIES.map((c) => (
+                      <SelectItem key={c} value={c}>
+                        {c}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </AuthField>
+              {role === "TECHNICIAN" && (
+                <AuthField id="categorySlug" label="پسپۆڕی" error={errors.categorySlug} showLabel>
+                  <Select name="categorySlug" value={categorySlug} onValueChange={setCategorySlug}>
+                    <SelectTrigger
+                      id="categorySlug"
+                      aria-invalid={errors.categorySlug ? true : undefined}
+                      className={selectClass}
+                    >
+                      <SelectValue placeholder="پسپۆڕییەکەت هەڵبژێرە" />
+                    </SelectTrigger>
+                    <SelectContent position="popper">
+                      {categories.map((c) => (
+                        <SelectItem key={c.slug} value={c.slug}>
+                          <CategoryIcon name={c.iconName} className="text-brand" />
+                          {c.nameKu}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </AuthField>
+              )}
+            </div>
+
+            {role === "TECHNICIAN" && (
+              <p className="rounded-xl bg-amber-50/90 px-3.5 py-2.5 text-xs leading-relaxed text-amber-800 ring-1 ring-amber-500/20">
+                دوای ناردن، داواکارییەکەت دەچێتە دۆخی چاوەڕوانی (Pending) تا ئەدمین پەسەندی دەکات.
+              </p>
+            )}
+
+            <div className="mt-1 flex items-center gap-2.5">
               <Button
                 type="button"
                 variant="outline"
-                disabled={otpSending}
-                onClick={handleSendWhatsAppOtp}
-                className="h-12 shrink-0 rounded-2xl border-emerald-500/40 bg-emerald-500/8 px-3.5 text-xs font-bold text-emerald-700 hover:bg-emerald-500/15"
+                disabled={pending}
+                onClick={() => setStep(1)}
+                className="h-12 shrink-0 rounded-full border-slate-200 px-5 text-sm font-bold text-slate-600 hover:bg-slate-50 hover:text-navy"
               >
-                {otpSending ? <Loader2 className="size-4 animate-spin" /> : <MessageCircle className="size-4" />}
-                {otpSent ? "دووبارە ناردن" : "کۆدی واتسئەپ"}
+                <ArrowRight className="size-4" />
+                گەڕانەوە
               </Button>
-            )}
-          </div>
-
-          {otpSent && !phoneVerified && (
-            <div className="mt-2 flex items-center gap-2 rounded-2xl border border-emerald-500/25 bg-emerald-500/5 p-2.5">
-              <input
-                type="text"
-                inputMode="numeric"
-                maxLength={6}
-                dir="ltr"
-                value={otpCode}
-                onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
-                placeholder="123456"
-                className="h-10 min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 text-center font-mono text-base font-bold tracking-[0.35em] text-navy outline-none focus:border-brand"
-              />
-              <Button
-                type="button"
-                size="sm"
-                disabled={otpVerifying || otpCode.length !== 6}
-                onClick={handleVerifyWhatsAppOtp}
-                className="h-10 shrink-0 rounded-xl px-4 text-xs font-bold"
-              >
-                {otpVerifying && <Loader2 className="size-3.5 animate-spin" />}
-                پشتڕاستکردنەوە
+              <Button type="submit" disabled={pending} className={cn(authPrimaryButtonClass, "flex-1 rounded-full")}>
+                {pending && <Loader2 className="animate-spin" />}
+                {role === "TECHNICIAN" ? "ناردنی داواکاری" : "تەواوکردن"}
               </Button>
             </div>
-          )}
-        </AuthField>
-
-        <div className={cn("grid gap-4", role === "TECHNICIAN" && "@sm:grid-cols-2")}>
-          <AuthField id="city" label="شار" error={errors.city} showLabel>
-            <Select name="city" value={city} onValueChange={setCity}>
-              <SelectTrigger id="city" aria-invalid={errors.city ? true : undefined} className={selectClass}>
-                <SelectValue placeholder="شارەکەت هەڵبژێرە" />
-              </SelectTrigger>
-              <SelectContent position="popper">
-                {CITIES.map((c) => (
-                  <SelectItem key={c} value={c}>
-                    {c}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </AuthField>
-          {role === "TECHNICIAN" && (
-            <AuthField id="categorySlug" label="پسپۆڕی" error={errors.categorySlug} showLabel>
-              <Select name="categorySlug" value={categorySlug} onValueChange={setCategorySlug}>
-                <SelectTrigger id="categorySlug" aria-invalid={errors.categorySlug ? true : undefined} className={selectClass}>
-                  <SelectValue placeholder="پسپۆڕییەکەت هەڵبژێرە" />
-                </SelectTrigger>
-                <SelectContent position="popper">
-                  {categories.map((c) => (
-                    <SelectItem key={c.slug} value={c.slug}>
-                      <CategoryIcon name={c.iconName} className="text-brand" />
-                      {c.nameKu}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </AuthField>
-          )}
+          </form>
         </div>
-
-        {role === "TECHNICIAN" && (
-          <p className="rounded-xl bg-brand-50 px-3.5 py-2.5 text-xs leading-relaxed text-brand-700 ring-1 ring-brand-100">
-            دوای تۆماربوون، بەڕێوەبەر هەژمارەکەت پشتڕاست دەکاتەوە و پاشان لە لیستی تەکنیکارەکاندا دەردەکەویت.
-          </p>
-        )}
-
-        <Button type="submit" disabled={pending} className={cn(authPrimaryButtonClass, "mt-1")}>
-          {pending && <Loader2 className="animate-spin" />}
-          تەواوکردن
-        </Button>
-      </form>
+      )}
     </div>
   );
 }

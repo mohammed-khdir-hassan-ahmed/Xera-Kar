@@ -208,16 +208,14 @@
     box-shadow: none !important;
   }
   .cl-lastAuthenticationStrategyBadge,
-  .cl-socialButtonsBlockButtonText,
   .cl-socialButtonsBlockButtonArrow,
   .cl-socialButtonsRoot .cl-badge {
     display: none !important;
   }
   .cl-socialButtonsBlockButton {
-    width: 3.25rem !important;
-    height: 3.25rem !important;
+    width: 100% !important;
+    height: 3rem !important;
     border-radius: 9999px !important;
-    margin-inline: auto !important;
     justify-content: center !important;
   }
   /* Force Clerk 6-digit OTP boxes to always flow Left-to-Right (like Gmail) inside RTL pages */

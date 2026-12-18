@@ -9,8 +9,8 @@ type LocalizationResource = NonNullable<ComponentProps<typeof ClerkProvider>["lo
  */
 export const kuLocalization: LocalizationResource = {
   locale: "ckb",
-  socialButtonsBlockButton: "بەردەوامبوون بە {{provider|titleize}}",
-  socialButtonsBlockButtonManyInView: "{{provider|titleize}}",
+  socialButtonsBlockButton: "چوونەژوورەوە بە {{provider|titleize}}",
+  socialButtonsBlockButtonManyInView: "چوونەژوورەوە بە {{provider|titleize}}",
   dividerText: "یان",
   formButtonPrimary: "بەردەوامبوون",
   formButtonPrimary__verify: "پشتڕاستکردنەوە",

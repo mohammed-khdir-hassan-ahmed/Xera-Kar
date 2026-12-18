@@ -8,9 +8,9 @@ import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getAuthState, isSuperAdminPhone, safeNextPath } from "@/lib/auth/session";
-import { isPhoneVerifiedInCookie, isWhatsAppConfigured } from "@/lib/auth/whatsapp-otp";
 import { CACHE_TAGS, CITIES, dashboardPathFor } from "@/lib/constants";
 import { db } from "@/lib/db";
+import { normalizeIraqPhone } from "@/lib/phone";
 import {
   notifications,
   serviceCategories,
@@ -56,32 +56,26 @@ export async function completeOnboardingAction(_prev: ActionState, formData: For
   const data = parsed.data;
   const values = formValues(formData);
 
-  // Enforce WhatsApp OTP phone verification when Meta WhatsApp Cloud API is configured
-  if (isWhatsAppConfigured()) {
-    const verified = await isPhoneVerifiedInCookie(userId, data.phone);
-    if (!verified) {
-      return {
-        ok: false,
-        message: "تکایە سەرەتا ژمارە مۆبایلەکەت بە کۆدی واتسئەپ پشتڕاست بکەرەوە",
-        fieldErrors: { phone: "پشتڕاستکردنەوەی واتسئەپ پێویستە" },
-        values,
-      };
-    }
-  }
-
   const clerkUser = await currentUser();
   const primary = clerkUser?.emailAddresses.find((e) => e.id === clerkUser.primaryEmailAddressId);
   if (!primary) return { ok: false, message: "ئیمەیڵی هەژمارەکەت نەدۆزرایەوە", values };
   const email = primary.emailAddress.toLowerCase();
 
+  const normalizedPhone = normalizeIraqPhone(data.phone) ?? data.phone;
   const taken = await db
     .select({ email: users.email, phone: users.phone })
     .from(users)
-    .where(or(sql`lower(${users.email}) = ${email}`, eq(users.phone, data.phone)));
+    .where(
+      or(
+        sql`lower(${users.email}) = ${email}`,
+        eq(users.phone, data.phone),
+        eq(users.phone, normalizedPhone),
+      ),
+    );
   if (taken.some((u) => u.email.toLowerCase() === email)) {
     return { ok: false, message: "ئەم ئیمەیڵە بە هەژمارێکی ترەوە بەستراوە. پەیوەندی بە پشتگیرییەوە بکە.", values };
   }
-  if (taken.some((u) => u.phone === data.phone)) {
+  if (taken.some((u) => u.phone === data.phone || u.phone === normalizedPhone)) {
     return { ok: false, message: "تکایە هەڵەکان چاک بکە", fieldErrors: { phone: "ئەم ژمارە مۆبایلە پێشتر تۆمار کراوە" }, values };
   }
 

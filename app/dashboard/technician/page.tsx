@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
-import { ShieldAlert } from "lucide-react";
+import { Clock, Home, ShieldCheck } from "lucide-react";
 import { AvailabilityToggle } from "@/components/dashboard/availability-toggle";
 import { DashboardSkeleton } from "@/components/dashboard/dashboard-skeleton";
 import { DashboardWelcome } from "@/components/dashboard/dashboard-welcome";
@@ -36,6 +37,45 @@ async function TechnicianDashboard() {
     );
   }
 
+  // Pending approval gate: technician must wait until Admin approves their account
+  if (!profile.isVerified) {
+    return (
+      <div className="mx-auto max-w-xl py-8">
+        <div className="rounded-3xl border border-amber-500/30 bg-white p-8 text-center shadow-sm dark:border-amber-500/25 dark:bg-zinc-950">
+          <div className="mx-auto mb-5 grid size-16 place-items-center rounded-2xl bg-amber-500/12 text-amber-600 dark:text-amber-400">
+            <Clock className="size-8" />
+          </div>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/12 px-3.5 py-1 text-xs font-bold text-amber-700 dark:text-amber-300">
+            <span className="size-1.5 animate-pulse rounded-full bg-amber-500" />
+            لە چاوەڕوانی پەسەندکردندایە (Pending)
+          </span>
+          <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-foreground">
+            بەخێربێیت، {user.fullName}
+          </h1>
+          <p className="mx-auto mt-2.5 max-w-md text-sm leading-relaxed text-muted-foreground">
+            داواکاریی هەژماری تەکنیکارەکەت بە سەرکەوتوویی گەیشتووەتە بەڕێوەبەرایەتیی خێراکار. تکایە چاوەڕێ بکە تا ئەدمین
+            هەژمارەکەت قبوڵ دەکات؛ یەکسەر دوای قبوڵکردن دەتوانیت داواکارییەکان وەربگریت.
+          </p>
+
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+            <Link
+              href="/"
+              className="inline-flex h-11 items-center gap-2 rounded-full bg-brand px-6 text-sm font-bold text-white shadow-sm shadow-brand/25 transition-all hover:bg-brand-600"
+            >
+              <Home className="size-4" />
+              گەڕانەوە بۆ سەرەکی
+            </Link>
+          </div>
+
+          <p className="mt-6 flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
+            <ShieldCheck className="size-4 text-brand" />
+            ئەدمینەکان بە خێرایی داواکارییە نوێیەکان پێداچوونەوەیان بۆ دەکەن
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   const [bookings, openBookings] = await Promise.all([
     getBookingsForTechnician(profile.id),
     profile.isVerified ? getOpenBookingsForTechnician(profile.id, profile.city) : Promise.resolve([]),
@@ -55,19 +95,7 @@ async function TechnicianDashboard() {
             <AvailabilityToggle initial={profile.isAvailable} disabled={!profile.isVerified} />
           </>
         }
-      >
-        {!profile.isVerified && (
-          <div className="mt-5 flex items-start gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-amber-800 dark:text-amber-200">
-            <ShieldAlert className="mt-0.5 size-5 shrink-0 text-amber-600 dark:text-amber-300" />
-            <div className="text-sm">
-              <p className="font-bold">هەژمارەکەت چاوەڕێی پشتڕاستکردنەوەیە</p>
-              <p className="opacity-85">
-                دوای ئەوەی بەڕێوەبەر هەژمارەکەت پشتڕاست کردەوە، لە لیستی تەکنیکارەکاندا دەردەکەویت و دەتوانیت کار وەربگریت.
-              </p>
-            </div>
-          </div>
-        )}
-      </DashboardWelcome>
+      />
       <RequestBoard bookings={bookings} openBookings={openBookings} perspective="technician" />
     </div>
   );
