@@ -91,3 +91,23 @@ export const promoBanners = pgTable(
   },
   (t) => [index("promo_banners_active_order_idx").on(t.isActive, t.sortOrder)],
 );
+
+/* ------------------------------------------------------------------ */
+/* 7. site_feedbacks (Moderated Public Testimonials)                   */
+/* ------------------------------------------------------------------ */
+
+export const siteFeedbacks = pgTable(
+  "site_feedbacks",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    authorName: varchar("author_name", { length: 120 }).notNull(),
+    city: varchar("city", { length: 80 }).notNull(),
+    serviceLabel: varchar("service_label", { length: 120 }),
+    rating: integer("rating").notNull().default(5),
+    comment: text("comment").notNull(),
+    /** PENDING | APPROVED | REJECTED */
+    status: varchar("status", { length: 20 }).notNull().default("PENDING"),
+    ...timestamps(),
+  },
+  (t) => [index("site_feedbacks_status_idx").on(t.status, t.createdAt)],
+);

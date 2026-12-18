@@ -37,12 +37,12 @@ export function TechnicianCard({ technician, className }: TechnicianCardProps) {
             <UserAvatar
               name={technician.fullName}
               src={technician.avatarUrl}
-              className="size-17 rounded-2xl ring-2 ring-brand/15 shadow-sm transition-transform duration-300 group-hover:scale-[1.03] sm:size-18 dark:ring-white/12"
-              fallbackClassName="rounded-2xl bg-brand text-lg font-bold text-white"
+              className="size-16 rounded-full ring-2 ring-brand/20 shadow-sm transition-transform duration-300 group-hover:scale-[1.03] sm:size-17 dark:ring-white/15"
+              fallbackClassName="rounded-full bg-brand text-base font-bold text-white"
             />
             <span
               className={cn(
-                "absolute -bottom-1 -end-1 size-4 rounded-full border-2 border-white dark:border-zinc-950",
+                "absolute bottom-0 end-0 size-4 rounded-full border-2 border-white dark:border-zinc-950",
                 busy ? "bg-rose-500" : "bg-emerald-500",
               )}
               aria-hidden

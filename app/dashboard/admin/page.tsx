@@ -18,6 +18,7 @@ import {
 } from "@/lib/data/admin";
 import { getAllBannersForAdmin } from "@/lib/data/banners";
 import { getBookingCountsByStatus, getRecentBookings } from "@/lib/data/bookings";
+import { getAllFeedbacksForAdmin } from "@/lib/data/feedbacks";
 
 export const metadata: Metadata = {
   title: "پانێڵی سوپەر ئەدمین",
@@ -33,7 +34,7 @@ export default function AdminDashboardPage() {
 
 async function AdminDashboard() {
   const user = await requireUser(["ADMIN"], "/dashboard/admin");
-  const [userCounts, bookingCounts, banners, categories, services, technicians, allUsers, bookings, totalRevenue] =
+  const [userCounts, bookingCounts, banners, categories, services, technicians, allUsers, bookings, totalRevenue, feedbacks] =
     await Promise.all([
       getUserCountsByRole(),
       getBookingCountsByStatus(),
@@ -44,6 +45,7 @@ async function AdminDashboard() {
       getAllUsersForAdmin(),
       getRecentBookings(50),
       getTotalCompletedRevenue(),
+      getAllFeedbacksForAdmin(),
     ]);
 
   const totalBookings = Object.values(bookingCounts).reduce((a, b) => a + b, 0);
@@ -103,6 +105,7 @@ async function AdminDashboard() {
         users={allUsers}
         bookings={bookings}
         bookingCounts={bookingCounts}
+        feedbacks={feedbacks}
       />
     </div>
   );
