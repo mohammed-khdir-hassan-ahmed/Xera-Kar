@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useClerk } from "@clerk/nextjs";
 import { ChevronUp, LayoutDashboard, LogOut, Menu, Monitor, Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useState } from "react";
-import { SignOutButton } from "@clerk/nextjs";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { MAIN_NAV } from "@/components/layout/nav-config";
@@ -26,6 +28,8 @@ const THEME_ICONS = [
 ] as const;
 
 export function MobileNav({ user }: MobileNavProps) {
+  const router = useRouter();
+  const clerk = useClerk();
   const [open, setOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const { theme, setTheme } = useTheme();
@@ -33,6 +37,15 @@ export function MobileNav({ user }: MobileNavProps) {
   const handleOpenChange = (next: boolean) => {
     setOpen(next);
     if (!next) setAccountOpen(false);
+  };
+
+  const handleLogout = async () => {
+    handleOpenChange(false);
+    await fetch("/api/auth/logout", { method: "POST" }).catch(() => null);
+    await clerk.signOut().catch(() => null);
+    toast.success("بە سەرکەوتوویی چوویتە دەرەوە");
+    router.push("/");
+    router.refresh();
   };
 
   return (
@@ -117,16 +130,14 @@ export function MobileNav({ user }: MobileNavProps) {
                     <LayoutDashboard className="size-4 text-brand dark:text-[#7da0ff]" />
                   </Link>
 
-                  <SignOutButton redirectUrl="/">
-                    <button
-                      type="button"
-                      onClick={() => handleOpenChange(false)}
-                      className="flex h-10 w-full items-center justify-between rounded-xl px-3 text-sm font-semibold text-rose-600 transition-colors hover:bg-rose-500/10 dark:text-rose-400"
-                    >
-                      <span>چوونەدەرەوە</span>
-                      <LogOut className="size-4 rtl:-scale-x-100" />
-                    </button>
-                  </SignOutButton>
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="flex h-10 w-full items-center justify-between rounded-xl px-3 text-sm font-semibold text-rose-600 transition-colors hover:bg-rose-500/10 dark:text-rose-400"
+                  >
+                    <span>چوونەدەرەوە</span>
+                    <LogOut className="size-4 rtl:-scale-x-100" />
+                  </button>
                 </div>
               )}
 

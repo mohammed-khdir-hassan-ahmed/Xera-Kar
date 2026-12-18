@@ -4,7 +4,7 @@ import { pgEnum, timestamp } from "drizzle-orm/pg-core";
 /* Enums                                                               */
 /* ------------------------------------------------------------------ */
 
-export const userRoleEnum = pgEnum("user_role", ["CUSTOMER", "TECHNICIAN", "ADMIN"]);
+export const userRoleEnum = pgEnum("user_role", ["CUSTOMER", "TECHNICIAN", "ADMIN", "SUPER_ADMIN"]);
 
 export const urgencyLevelEnum = pgEnum("urgency_level", ["NORMAL", "EMERGENCY"]);
 

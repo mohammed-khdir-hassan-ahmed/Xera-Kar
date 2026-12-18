@@ -26,13 +26,13 @@ export const authAppearance: Appearance = {
     headerSubtitle: "text-[13.5px] leading-relaxed text-slate-500",
     main: "gap-5",
     socialButtonsRoot: "w-full flex justify-center",
-    socialButtons: "flex justify-center gap-3",
+    socialButtons: "flex flex-row items-center justify-center gap-3",
     socialButtonsBlockButton:
-      "mx-auto !size-13 rounded-full border border-slate-200/90 bg-white px-0 shadow-sm shadow-slate-900/5 transition-all hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-md active:scale-95",
+      "!size-13 rounded-full border border-slate-200/90 bg-white px-0 shadow-sm shadow-slate-900/5 transition-all hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-md active:scale-95",
     socialButtonsBlockButtonText: "hidden",
     socialButtonsBlockButtonArrow: "hidden",
     socialButtonsIconButton:
-      "mx-auto !size-13 rounded-full border border-slate-200/90 bg-white shadow-sm shadow-slate-900/5 transition-all hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-md active:scale-95",
+      "!size-13 rounded-full border border-slate-200/90 bg-white shadow-sm shadow-slate-900/5 transition-all hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-md active:scale-95",
     socialButtonsProviderIcon: "size-5",
     badge: "hidden",
     lastAuthenticationStrategyBadge: "hidden",

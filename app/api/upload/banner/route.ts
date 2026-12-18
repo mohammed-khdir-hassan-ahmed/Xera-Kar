@@ -6,7 +6,7 @@ const IMAGE_EXT_RE = /\.(jpe?g|png|webp|avif|gif|bmp|tiff?|heic|heif|svg)$/i;
 
 export async function POST(request: Request) {
   const user = await getCurrentUser();
-  if (!user || user.role !== "ADMIN") {
+  if (!user || (user.role !== "ADMIN" && user.role !== "SUPER_ADMIN")) {
     return NextResponse.json({ ok: false, message: "تەنها سوپەر ئەدمین دەتوانێت وێنەی ڕیکلام ئەپڵۆد بکات" }, { status: 403 });
   }
 

@@ -207,7 +207,7 @@ export async function getUserCountsByRole(): Promise<Record<UserRole, number>> {
     .select({ role: users.role, count: sql<number>`count(*)`.mapWith(Number) })
     .from(users)
     .groupBy(users.role);
-  const counts: Record<UserRole, number> = { CUSTOMER: 0, TECHNICIAN: 0, ADMIN: 0 };
+  const counts: Record<UserRole, number> = { CUSTOMER: 0, TECHNICIAN: 0, ADMIN: 0, SUPER_ADMIN: 0 };
   for (const r of rows) counts[r.role] = r.count;
   return counts;
 }

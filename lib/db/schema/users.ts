@@ -37,6 +37,7 @@ export const users = pgTable(
     avatarUrl: text("avatar_url"),
     role: userRoleEnum("role").notNull().default("CUSTOMER"),
     isActive: boolean("is_active").notNull().default(true),
+    isProfileCompleted: boolean("is_profile_completed").notNull().default(true),
     ...timestamps(),
   },
   (t) => [

@@ -28,7 +28,7 @@ export function UsersManager({ users, currentAdminId }: UsersManagerProps) {
   const [query, setQuery] = useState("");
 
   const counts = useMemo(() => {
-    const map: Record<UserRole, number> = { CUSTOMER: 0, TECHNICIAN: 0, ADMIN: 0 };
+    const map: Record<UserRole, number> = { CUSTOMER: 0, TECHNICIAN: 0, ADMIN: 0, SUPER_ADMIN: 0 };
     for (const u of users) map[u.role] += 1;
     return map;
   }, [users]);

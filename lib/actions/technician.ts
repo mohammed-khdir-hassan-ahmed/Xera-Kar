@@ -41,7 +41,7 @@ export async function markNotificationsReadAction(): Promise<ActionResult> {
 /** Admin: verify / un-verify a technician. */
 export async function setTechnicianVerifiedAction(technicianId: string, isVerified: boolean): Promise<ActionResult> {
   const user = await getCurrentUser();
-  if (!user || user.role !== "ADMIN") return { ok: false, message: "تەنها بەڕێوەبەر دەتوانێت ئەمە بکات" };
+  if (!user || (user.role !== "ADMIN" && user.role !== "SUPER_ADMIN")) return { ok: false, message: "تەنها بەڕێوەبەر دەتوانێت ئەمە بکات" };
   if (typeof isVerified !== "boolean" || !/^[0-9a-f-]{36}$/i.test(technicianId)) {
     return { ok: false, message: "زانیارییەکان نادروستن" };
   }

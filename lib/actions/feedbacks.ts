@@ -69,7 +69,7 @@ export async function adminModerateFeedbackAction(input: {
   status: "APPROVED" | "REJECTED";
 }): Promise<ActionResult> {
   const user = await getCurrentUser();
-  if (!user || user.role !== "ADMIN") return { ok: false, message: "تەنها سوپەر ئەدمین دەتوانێت ئەم کارە بکات" };
+  if (!user || (user.role !== "ADMIN" && user.role !== "SUPER_ADMIN")) return { ok: false, message: "تەنها سوپەر ئەدمین دەتوانێت ئەم کارە بکات" };
   if (!z.uuid().safeParse(input.id).success) return { ok: false, message: "ناسنامە نادروستە" };
 
   await db.update(siteFeedbacks).set({ status: input.status }).where(eq(siteFeedbacks.id, input.id));
@@ -85,7 +85,7 @@ export async function adminModerateFeedbackAction(input: {
 /** Super Admin: delete a feedback permanently. */
 export async function adminDeleteFeedbackAction(id: string): Promise<ActionResult> {
   const user = await getCurrentUser();
-  if (!user || user.role !== "ADMIN") return { ok: false, message: "تەنها سوپەر ئەدمین دەتوانێت ئەم کارە بکات" };
+  if (!user || (user.role !== "ADMIN" && user.role !== "SUPER_ADMIN")) return { ok: false, message: "تەنها سوپەر ئەدمین دەتوانێت ئەم کارە بکات" };
   if (!z.uuid().safeParse(id).success) return { ok: false, message: "ناسنامە نادروستە" };
 
   await db.delete(siteFeedbacks).where(eq(siteFeedbacks.id, id));

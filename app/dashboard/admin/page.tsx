@@ -33,7 +33,7 @@ export default function AdminDashboardPage() {
 }
 
 async function AdminDashboard() {
-  const user = await requireUser(["ADMIN"], "/dashboard/admin");
+  const user = await requireUser(["ADMIN", "SUPER_ADMIN"], "/dashboard/admin");
   const [userCounts, bookingCounts, banners, categories, services, technicians, allUsers, bookings, totalRevenue, feedbacks] =
     await Promise.all([
       getUserCountsByRole(),

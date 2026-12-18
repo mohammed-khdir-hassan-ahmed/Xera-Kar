@@ -1,25 +1,17 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, MapPinned, Receipt, Siren } from "lucide-react";
+import { ArrowRight, BadgeCheck, Clock, ShieldCheck } from "lucide-react";
 import { Logo } from "@/components/shared/logo";
 import { APP_NAME } from "@/lib/constants";
 
-/** Matches the illustration's own background so it blends in seamlessly. */
-const PANEL_BG = "bg-[#eef1fa]";
+const PANEL_BG = "bg-gradient-to-b from-[#f4f7fc] via-[#eef3fb] to-[#e6eefb]";
 
-const FEATURES = [
-  { icon: BadgeCheck, title: "تەکنیکاری پشتڕاستکراو", text: "ناسنامە و ئەزموونی هەموو تەکنیکارەکان پشکنراوە." },
-  { icon: Receipt, title: "نرخی ڕوون", text: "پێش ناردنی داواکاری نرخی خەمڵێنراو دەبینیت." },
-  { icon: MapPinned, title: "بەدواداچوونی ڕاستەوخۆ", text: "بزانە تەکنیکار لە کوێیە و کەی دەگات." },
-  { icon: Siren, title: "داواکاریی فریاگوزاری", text: "بۆ کێشە بەپەلەکان، یەکسەر تەکنیکار ئاگادار دەکرێتەوە." },
+const HIGHLIGHTS = [
+  { icon: BadgeCheck, label: "وەستای پشتڕاستکراو" },
+  { icon: ShieldCheck, label: "نرخی ڕوون" },
+  { icon: Clock, label: "گەیشتنی خێرا" },
 ];
 
-/**
- * Single-colour (blue) auth shell.
- * - Phones & tablets: one centered column with a small illustration on top.
- * - Desktop (lg+): the screen is split exactly in half — form on the start (right)
- *   side, a full-height illustration + project description on the end (left) side.
- */
 export default function AuthLayout({ children }: LayoutProps<"/">) {
   return (
     <div className="light flex min-h-dvh flex-1 bg-white text-navy">
@@ -30,16 +22,23 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
             <Logo size="sm" className="text-navy" />
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-white shadow-sm shadow-brand/25 transition-all hover:bg-brand-600 active:scale-[0.99]"
+              className="inline-flex items-center gap-1.5 rounded-full bg-brand px-4 py-2 text-xs font-bold text-white shadow-sm shadow-brand/25 transition-all hover:bg-brand-600 active:scale-[0.98]"
             >
-              <ArrowRight className="size-4" />
+              <ArrowRight className="size-3.5" />
               سەرەکی
             </Link>
           </div>
 
           <main className="@container mx-auto flex w-full max-w-[26rem] flex-1 flex-col justify-center py-8">
-            <div className={`mx-auto mb-6 size-36 overflow-hidden rounded-[2rem] sm:size-44 lg:hidden ${PANEL_BG}`}>
-              <Image src="/auth/illustration.jpg" alt="" width={352} height={352} priority className="size-full object-cover mix-blend-multiply" />
+            <div className="mx-auto mb-5 size-32 overflow-hidden rounded-3xl bg-[#f4f7fc] shadow-sm ring-1 ring-brand/10 sm:size-36 lg:hidden">
+              <Image
+                src="/auth/hero-v2.jpg"
+                alt="خێراکار"
+                width={288}
+                height={288}
+                priority
+                className="size-full object-cover"
+              />
             </div>
             {children}
           </main>
@@ -47,46 +46,39 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
           <p className="text-center text-xs text-slate-400">© {APP_NAME} · هەموو مافەکان پارێزراون</p>
         </div>
 
-        {/* Illustration half — fills the whole left half of the screen */}
+        {/* Minimalist illustration half */}
         <aside className={`relative hidden lg:block ${PANEL_BG}`}>
-          <div className="sticky top-0 flex h-dvh flex-col overflow-hidden">
-            <div className="relative min-h-0 flex-1">
+          <div className="sticky top-0 flex h-dvh flex-col items-center justify-center px-12 text-center xl:px-20">
+            <div className="relative aspect-square w-full max-w-[400px] overflow-hidden rounded-[2.25rem] bg-white/60 shadow-xl shadow-brand/10 ring-1 ring-white">
               <Image
-                src="/auth/illustration.jpg"
-                alt="ماڵێک و تەکنیکارێک لەگەڵ ئامێرەکانی کارەبا، بۆری و ئایتی"
+                src="/auth/hero-v2.jpg"
+                alt="پلاتفۆرمی خزمەتگوزاریی ماڵی خێراکار"
                 fill
                 priority
-                sizes="50vw"
-                className="scale-110 object-contain object-bottom mix-blend-multiply"
+                sizes="(min-width: 1280px) 400px, 360px"
+                className="object-cover"
               />
             </div>
 
-            <div className="relative px-10 pb-10 xl:px-16 xl:pb-14">
-              <span className="inline-flex items-center gap-2 rounded-full bg-white/70 px-3 py-1 text-xs font-medium text-brand-700 ring-1 ring-brand/10">
-                <span className="size-1.5 rounded-full bg-brand" />
-                {APP_NAME} · پلاتفۆرمی خزمەتگوزاریی ماڵ
-              </span>
-              <h2 className="mt-4 text-3xl leading-snug font-bold text-navy xl:text-[2.1rem]">
-                هەموو چاککردنەوەکانی ماڵەکەت، لە یەک شوێندا
+            <div className="mt-8 max-w-md space-y-2.5">
+              <h2 className="text-2xl leading-snug font-extrabold tracking-tight text-navy xl:text-3xl">
+                خزمەتگوزاریی ماڵ، خێرا و متمانەپێکراو
               </h2>
-              <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-slate-600">
-                {APP_NAME} کڕیاران بە بۆریچی، کارەباچی، تەکنیکاری ئایتی و پسپۆڕانی تری ناوچەکەیانەوە دەبەستێتەوە. کێشەکەت
-                بنووسە، نزیکترین تەکنیکاری بەردەست داواکارییەکەت وەردەگرێت و تا تەواوبوونی کارەکە هەموو هەنگاوێک دەبینیت.
+              <p className="text-sm leading-relaxed text-slate-500">
+                باشترین کارەباچی، بۆریچی و تەکنیکارەکانی کوردستان لە یەک کلیکدا.
               </p>
+            </div>
 
-              <ul className="mt-6 grid grid-cols-2 gap-3">
-                {FEATURES.map((f) => (
-                  <li key={f.title} className="flex gap-3 rounded-2xl bg-white/70 p-3.5 ring-1 ring-brand/10 backdrop-blur-sm">
-                    <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-brand text-white">
-                      <f.icon className="size-[18px]" />
-                    </span>
-                    <span className="min-w-0">
-                      <span className="block text-sm font-bold text-navy">{f.title}</span>
-                      <span className="block text-xs leading-relaxed text-slate-500">{f.text}</span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
+              {HIGHLIGHTS.map((item) => (
+                <span
+                  key={item.label}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-white/85 px-3.5 py-2 text-xs font-bold text-navy shadow-xs ring-1 ring-brand/10 backdrop-blur-sm"
+                >
+                  <item.icon className="size-3.5 text-brand" />
+                  {item.label}
+                </span>
+              ))}
             </div>
           </div>
         </aside>

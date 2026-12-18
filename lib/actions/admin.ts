@@ -6,7 +6,7 @@ import type { BatchItem } from "drizzle-orm/batch";
 import { refresh, updateTag } from "next/cache";
 import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth/session";
-import { CACHE_TAGS, CITIES, ROLE_LABELS, STATUS_META } from "@/lib/constants";
+import { CACHE_TAGS, CITIES, isAdminRole, ROLE_LABELS, STATUS_META } from "@/lib/constants";
 import { db } from "@/lib/db";
 import {
   bookings,
@@ -27,7 +27,7 @@ type Batch = [BatchItem<"pg">, ...BatchItem<"pg">[]];
 
 async function requireAdmin(): Promise<SessionUser | null> {
   const user = await getCurrentUser();
-  if (!user || user.role !== "ADMIN") return null;
+  if (!user || !isAdminRole(user.role)) return null;
   return user;
 }
 

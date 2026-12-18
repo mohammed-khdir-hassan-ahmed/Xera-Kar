@@ -9,12 +9,17 @@ export const UTC_OFFSET_HOURS = 3;
 export const ROLE_LABELS: Record<UserRole, string> = {
   CUSTOMER: "کڕیار",
   TECHNICIAN: "تەکنیکار",
-  ADMIN: "سوپەر ئەدمین",
+  ADMIN: "ئەدمین",
+  SUPER_ADMIN: "سوپەر ئەدمین",
 };
+
+export function isAdminRole(role: UserRole | null | undefined): boolean {
+  return role === "ADMIN" || role === "SUPER_ADMIN";
+}
 
 export function dashboardPathFor(role: UserRole) {
   if (role === "TECHNICIAN") return "/dashboard/technician";
-  if (role === "ADMIN") return "/dashboard/admin";
+  if (role === "ADMIN" || role === "SUPER_ADMIN") return "/dashboard/admin";
   return "/dashboard/customer";
 }
 

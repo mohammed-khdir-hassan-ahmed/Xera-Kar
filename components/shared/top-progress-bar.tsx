@@ -4,60 +4,49 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 /**
- * Sleek YouTube/GitHub-style top navigation progress bar that starts
- * immediately on any internal link click and completes on route change.
+ * Delicate floating glassmorphic pill loader for route transitions.
+ * Appears smoothly only when a navigation takes longer than 100ms,
+ * avoiding flicker on instant prefetched transitions.
  */
 export function TopProgressBar() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const routeKey = `${pathname}?${searchParams.toString()}`;
 
-  const [progress, setProgress] = useState(0);
-  const [visible, setVisible] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [prevRouteKey, setPrevRouteKey] = useState(routeKey);
-  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const hideRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const delayRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const failsafeRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const clearTimers = () => {
-    if (timerRef.current) {
-      clearInterval(timerRef.current);
-      timerRef.current = null;
+    if (delayRef.current) {
+      clearTimeout(delayRef.current);
+      delayRef.current = null;
     }
-    if (hideRef.current) {
-      clearTimeout(hideRef.current);
-      hideRef.current = null;
+    if (failsafeRef.current) {
+      clearTimeout(failsafeRef.current);
+      failsafeRef.current = null;
     }
   };
 
-  // Finish the bar smoothly when the route finishes changing
   if (routeKey !== prevRouteKey) {
     setPrevRouteKey(routeKey);
-    if (visible) {
-      setProgress(100);
-    }
+    if (loading) setLoading(false);
   }
 
   useEffect(() => {
-    if (progress === 100 && visible) {
-      clearTimers();
-      hideRef.current = setTimeout(() => {
-        setVisible(false);
-        setProgress(0);
-      }, 240);
-    }
-    return () => {
-      if (hideRef.current) clearTimeout(hideRef.current);
-    };
-  }, [progress, visible]);
+    clearTimers();
+  }, [routeKey]);
 
   useEffect(() => {
     const start = () => {
       clearTimers();
-      setVisible(true);
-      setProgress(18);
-      timerRef.current = setInterval(() => {
-        setProgress((p) => (p >= 88 ? p : p + Math.max(2, (90 - p) * 0.14)));
-      }, 180);
+      delayRef.current = setTimeout(() => {
+        setLoading(true);
+      }, 100);
+      failsafeRef.current = setTimeout(() => {
+        setLoading(false);
+      }, 8000);
     };
 
     const onClick = (e: MouseEvent) => {
@@ -86,20 +75,18 @@ export function TopProgressBar() {
     };
   }, []);
 
-  if (!visible) return null;
+  if (!loading) return null;
 
   return (
     <div
-      aria-hidden
-      className="pointer-events-none fixed inset-x-0 top-0 z-[100] h-[3px] overflow-hidden bg-transparent"
+      aria-live="polite"
+      className="pointer-events-none fixed inset-0 z-[100] flex items-center justify-center animate-in fade-in duration-150"
     >
-      <div
-        className="h-full bg-gradient-to-l from-brand via-sky-400 to-brand shadow-[0_0_10px_var(--brand)] transition-[width,opacity] duration-200 ease-out"
-        style={{
-          width: `${progress}%`,
-          opacity: progress === 100 ? 0 : 1,
-        }}
-      />
+      <div className="flex items-center gap-1.5 rounded-full border border-slate-200/80 bg-white/95 px-3.5 py-2.5 shadow-md shadow-slate-900/10 dark:border-zinc-800 dark:bg-zinc-950/95 dark:shadow-black/50">
+        <span className="size-1.5 animate-bounce rounded-full bg-brand [animation-delay:-0.3s]" />
+        <span className="size-1.5 animate-bounce rounded-full bg-brand/80 [animation-delay:-0.15s]" />
+        <span className="size-1.5 animate-bounce rounded-full bg-brand/60" />
+      </div>
     </div>
   );
 }

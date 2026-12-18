@@ -7,7 +7,7 @@ import type { BatchItem } from "drizzle-orm/batch";
 import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { getAuthState, isSuperAdminEmail, safeNextPath } from "@/lib/auth/session";
+import { getAuthState, isSuperAdminPhone, safeNextPath } from "@/lib/auth/session";
 import { isPhoneVerifiedInCookie, isWhatsAppConfigured } from "@/lib/auth/whatsapp-otp";
 import { CACHE_TAGS, CITIES, dashboardPathFor } from "@/lib/constants";
 import { db } from "@/lib/db";
@@ -85,7 +85,7 @@ export async function completeOnboardingAction(_prev: ActionState, formData: For
     return { ok: false, message: "تکایە هەڵەکان چاک بکە", fieldErrors: { phone: "ئەم ژمارە مۆبایلە پێشتر تۆمار کراوە" }, values };
   }
 
-  const finalRole = isSuperAdminEmail(email) ? "ADMIN" : data.role;
+  const finalRole = isSuperAdminPhone(data.phone) ? "SUPER_ADMIN" : data.role;
 
   const userRow = {
     id: randomUUID(),

@@ -5,7 +5,7 @@ import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import type { UserRole } from "@/lib/types";
 
-type SignupRole = Exclude<UserRole, "ADMIN">;
+type SignupRole = Exclude<UserRole, "ADMIN" | "SUPER_ADMIN">;
 
 const OPTIONS = [
   { value: "CUSTOMER", title: "کڕیار", icon: UserRound },

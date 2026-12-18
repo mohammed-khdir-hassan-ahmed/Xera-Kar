@@ -1,7 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useClerk } from "@clerk/nextjs";
 import { CalendarPlus, ChevronLeft, LayoutDashboard, LogOut, ShieldCheck } from "lucide-react";
+import { toast } from "sonner";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -10,17 +13,26 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { UserAvatar } from "@/components/shared/user-avatar";
-import { SignOutButton } from "@clerk/nextjs";
-import { dashboardPathFor, ROLE_LABELS } from "@/lib/constants";
+import { dashboardPathFor, isAdminRole, ROLE_LABELS } from "@/lib/constants";
 import type { SessionUser } from "@/lib/types";
 
 export function UserMenu({ user }: { user: SessionUser }) {
+  const router = useRouter();
+  const clerk = useClerk();
   const dashboardSubtitle =
-    user.role === "ADMIN"
+    isAdminRole(user.role)
       ? "پانێڵی بەڕێوەبردنی تەواوی سیستەم"
       : user.role === "TECHNICIAN"
         ? "داواکاری و کارەکانی من"
         : "بەدواداچوونی داواکارییەکانم";
+
+  const handleLogout = async () => {
+    await fetch("/api/auth/logout", { method: "POST" }).catch(() => null);
+    await clerk.signOut().catch(() => null);
+    toast.success("بە سەرکەوتوویی چوویتە دەرەوە");
+    router.push("/");
+    router.refresh();
+  };
 
   return (
     <DropdownMenu dir="rtl" modal={false}>
@@ -103,23 +115,22 @@ export function UserMenu({ user }: { user: SessionUser }) {
 
         <DropdownMenuSeparator className="my-2 bg-border/70 dark:bg-white/10" />
 
-        <SignOutButton redirectUrl="/">
-          <DropdownMenuItem
-            variant="destructive"
-            className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl px-2.5 py-2.5 text-rose-600 focus:bg-rose-500/10 focus:text-rose-600 dark:text-rose-400 dark:focus:bg-rose-500/15 dark:focus:text-rose-300"
-          >
-            <span className="flex items-center gap-2.5">
-              <UserAvatar
-                name={user.fullName}
-                src={user.avatarUrl}
-                className="size-8 ring-1 ring-rose-500/30"
-                fallbackClassName="bg-brand text-[11px] font-bold text-white"
-              />
-              <span className="text-sm font-semibold">چوونەدەرەوە</span>
-            </span>
-            <LogOut className="size-4 rtl:-scale-x-100" />
-          </DropdownMenuItem>
-        </SignOutButton>
+        <DropdownMenuItem
+          variant="destructive"
+          onSelect={handleLogout}
+          className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl px-2.5 py-2.5 text-rose-600 focus:bg-rose-500/10 focus:text-rose-600 dark:text-rose-400 dark:focus:bg-rose-500/15 dark:focus:text-rose-300"
+        >
+          <span className="flex items-center gap-2.5">
+            <UserAvatar
+              name={user.fullName}
+              src={user.avatarUrl}
+              className="size-8 ring-1 ring-rose-500/30"
+              fallbackClassName="bg-brand text-[11px] font-bold text-white"
+            />
+            <span className="text-sm font-semibold">چوونەدەرەوە</span>
+          </span>
+          <LogOut className="size-4 rtl:-scale-x-100" />
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );
