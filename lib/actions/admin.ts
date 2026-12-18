@@ -12,6 +12,7 @@ import {
   bookings,
   bookingStatusLogs,
   notifications,
+  promoBanners,
   serviceCategories,
   services,
   technicianProfiles,
@@ -34,6 +35,7 @@ function invalidateAll() {
   updateTag(CACHE_TAGS.catalog);
   updateTag(CACHE_TAGS.technicians);
   updateTag(CACHE_TAGS.stats);
+  updateTag(CACHE_TAGS.banners);
   refresh();
 }
 
@@ -749,4 +751,102 @@ export async function adminDeleteUserAction(userId: string): Promise<ActionResul
       message: "ناتوانرێت ئەم هەژمارە بسڕدرێتەوە چونکە داواکاریی تۆمارکراوی پێوەیە. دەتوانیت بلۆکی بکەیت یان ڕۆڵەکەی بگۆڕیت.",
     };
   }
+}
+
+/* ------------------------------------------------------------------ */
+/* 6. Promo Banners & Ads Carousel                                     */
+/* ------------------------------------------------------------------ */
+
+const bannerSchema = z.object({
+  titleKu: z.string().trim().min(2, "ناونیشانی ڕیکلام بنووسە").max(140, "ناونیشان زۆر درێژە"),
+  subtitleKu: z.string().trim().max(260).optional(),
+  badgeKu: z.string().trim().max(60).optional(),
+  ctaLabelKu: z.string().trim().max(60).optional(),
+  linkUrl: z
+    .string()
+    .trim()
+    .max(500)
+    .refine((v) => !v || v.startsWith("/") || v.startsWith("https://") || v.startsWith("http://"), {
+      message: "بەستەر دەبێت بە / یان https:// دەست پێبکات",
+    })
+    .optional(),
+  imageUrl: z.string().trim().min(1, "تکایە وێنەیەک بۆ ڕیکلامەکە دابنێ"),
+  sortOrder: z.number().int().min(0).max(999).default(0),
+  isActive: z.boolean().default(true),
+});
+
+export async function adminCreateBannerAction(input: {
+  titleKu: string;
+  subtitleKu?: string;
+  badgeKu?: string;
+  ctaLabelKu?: string;
+  linkUrl?: string;
+  imageUrl: string;
+  sortOrder?: number;
+  isActive?: boolean;
+}): Promise<ActionResult> {
+  if (!(await requireAdmin())) return { ok: false, message: "تەنها سوپەر ئەدمین دەتوانێت ئەم کارە بکات" };
+
+  const parsed = bannerSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, message: parsed.error.issues[0]?.message ?? "زانیارییەکان نادروستن" };
+  const data = parsed.data;
+
+  await db.insert(promoBanners).values({
+    titleKu: data.titleKu,
+    subtitleKu: data.subtitleKu || null,
+    badgeKu: data.badgeKu || null,
+    ctaLabelKu: data.ctaLabelKu || null,
+    linkUrl: data.linkUrl || null,
+    imageUrl: data.imageUrl,
+    sortOrder: data.sortOrder,
+    isActive: data.isActive,
+  });
+
+  invalidateAll();
+  return { ok: true, message: `ڕیکلامی «${data.titleKu}» بە سەرکەوتوویی زیاد کرا` };
+}
+
+export async function adminUpdateBannerAction(input: {
+  id: string;
+  titleKu: string;
+  subtitleKu?: string;
+  badgeKu?: string;
+  ctaLabelKu?: string;
+  linkUrl?: string;
+  imageUrl: string;
+  sortOrder?: number;
+  isActive: boolean;
+}): Promise<ActionResult> {
+  if (!(await requireAdmin())) return { ok: false, message: "تەنها سوپەر ئەدمین دەتوانێت ئەم کارە بکات" };
+  if (!z.uuid().safeParse(input.id).success) return { ok: false, message: "ناسنامەی ڕیکلام نادروستە" };
+
+  const parsed = bannerSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, message: parsed.error.issues[0]?.message ?? "زانیارییەکان نادروستن" };
+  const data = parsed.data;
+
+  await db
+    .update(promoBanners)
+    .set({
+      titleKu: data.titleKu,
+      subtitleKu: data.subtitleKu || null,
+      badgeKu: data.badgeKu || null,
+      ctaLabelKu: data.ctaLabelKu || null,
+      linkUrl: data.linkUrl || null,
+      imageUrl: data.imageUrl,
+      sortOrder: data.sortOrder,
+      isActive: data.isActive,
+    })
+    .where(eq(promoBanners.id, input.id));
+
+  invalidateAll();
+  return { ok: true, message: `ڕیکلامی «${data.titleKu}» نوێ کرایەوە` };
+}
+
+export async function adminDeleteBannerAction(bannerId: string): Promise<ActionResult> {
+  if (!(await requireAdmin())) return { ok: false, message: "تەنها سوپەر ئەدمین دەتوانێت ئەم کارە بکات" };
+  if (!z.uuid().safeParse(bannerId).success) return { ok: false, message: "ناسنامەی ڕیکلام نادروستە" };
+
+  await db.delete(promoBanners).where(eq(promoBanners.id, bannerId));
+  invalidateAll();
+  return { ok: true, message: "ڕیکلامەکە سڕایەوە" };
 }

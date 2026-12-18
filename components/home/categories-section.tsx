@@ -1,66 +1,67 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { CategoryIcon } from "@/components/shared/category-icon";
-import { Reveal } from "@/components/shared/reveal";
-import { SectionHeading } from "@/components/shared/section-heading";
-import { ServiceCategoryCard } from "@/components/technicians/service-category-card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getCategories } from "@/lib/data/catalog";
+
+const CATEGORY_IMAGES: Record<string, string> = {
+  electrical: "/categories/electrical.jpg",
+  plumbing: "/categories/plumbing.jpg",
+  it: "/categories/it.jpg",
+  repair: "/categories/repair.jpg",
+};
 
 export async function CategoriesSection() {
   const categories = await getCategories();
   if (categories.length === 0) return null;
 
   return (
-    <section className="border-y border-border/60 bg-white py-10 sm:py-16 lg:py-20 dark:border-white/10 dark:bg-black">
-      <div className="container mx-auto px-4">
-        {/* Mobile header (app-style: title + "See all") */}
-        <div className="flex items-center justify-between sm:hidden">
-          <h2 className="text-lg font-bold text-foreground">پۆلێنی خزمەتگوزارییەکان</h2>
+    <section className="py-6 sm:py-10 lg:py-12">
+      <div className="container mx-auto max-w-6xl px-4">
+        {/* Clean App-style Header: Popular Services + View All */}
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-lg font-bold tracking-tight text-foreground sm:text-2xl">خزمەتگوزارییە باوەکان</h2>
           <Link
             href="/technicians"
-            className="inline-flex items-center gap-1 text-xs font-semibold text-brand dark:text-[#7da0ff]"
+            className="inline-flex items-center gap-1 text-xs font-bold text-brand transition-opacity hover:opacity-80 sm:text-sm dark:text-[#7da0ff]"
           >
-            هەموو
-            <ArrowLeft className="size-3.5" />
+            هەموو ببینە
+            <ArrowLeft className="size-3.5 sm:size-4" />
           </Link>
         </div>
 
-        {/* Desktop header */}
-        <div className="hidden sm:block">
-          <SectionHeading
-            eyebrow="خزمەتگوزارییەکان"
-            title="هەر کێشەیەک بێت، شارەزاکەی لای ئێمەیە"
-            description="لە چاککردنی دڵۆپەیەکی بچووکەوە تا دامەزراندنی تۆڕێکی تەواو."
-          />
-        </div>
+        {/* 3D Visual Category Cards — Clean Grid for BOTH Mobile & Desktop */}
+        <div className="mt-4 grid grid-cols-2 gap-3 sm:mt-6 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+          {categories.map((category) => {
+            const imgSrc = CATEGORY_IMAGES[category.slug];
+            return (
+              <Link
+                key={category.id}
+                href={`/technicians?category=${category.slug}`}
+                className="group flex flex-col items-center gap-3 rounded-3xl border border-border/70 bg-muted/35 p-4 text-center transition-all duration-300 hover:-translate-y-1 hover:border-brand/40 hover:bg-white hover:shadow-xl hover:shadow-brand/6 active:scale-[0.98] dark:border-white/10 dark:bg-zinc-950 dark:hover:bg-zinc-900"
+              >
+                <div className="grid aspect-square w-full max-w-[120px] place-items-center overflow-hidden rounded-2xl bg-white p-2.5 shadow-2xs ring-1 ring-black/5 transition-transform duration-300 group-hover:scale-105">
+                  {imgSrc ? (
+                    <img
+                      src={imgSrc}
+                      alt={category.nameKu}
+                      loading="lazy"
+                      className="size-full object-contain"
+                    />
+                  ) : (
+                    <CategoryIcon name={category.iconName} className="size-10 text-brand" />
+                  )}
+                </div>
 
-        {/* Mobile: clean app-style icon tiles (inspired by native service apps) */}
-        <div className="mt-4 grid grid-cols-3 gap-3 sm:hidden">
-          {categories.map((category) => (
-            <Link
-              key={category.id}
-              href={`/technicians?category=${category.slug}`}
-              className="group flex flex-col items-center gap-2 rounded-2xl border border-border/70 bg-muted/30 p-3.5 text-center transition-all active:scale-95 dark:border-white/10 dark:bg-zinc-950"
-            >
-              <span className="grid size-12 place-items-center rounded-2xl bg-brand/10 text-brand transition-colors group-hover:bg-brand group-hover:text-white dark:bg-brand/20 dark:text-[#7da0ff]">
-                <CategoryIcon name={category.iconName} className="size-6" />
-              </span>
-              <span className="line-clamp-1 text-xs font-bold text-foreground">{category.nameKu}</span>
-              <span className="text-[10px] font-medium text-muted-foreground tabular-nums">
-                {category.technicianCount} وەستا
-              </span>
-            </Link>
-          ))}
-        </div>
-
-        {/* Tablet / Desktop: rich category cards */}
-        <div className="mt-10 hidden gap-5 sm:grid sm:grid-cols-2 lg:grid-cols-3">
-          {categories.map((category, index) => (
-            <Reveal key={category.id} delay={(index % 3) * 0.06} className="h-full">
-              <ServiceCategoryCard category={category} />
-            </Reveal>
-          ))}
+                <div className="space-y-0.5">
+                  <h3 className="text-sm font-bold text-foreground sm:text-base">{category.nameKu}</h3>
+                  <p className="text-[11px] font-medium text-muted-foreground tabular-nums">
+                    {category.technicianCount} وەستای بەردەست
+                  </p>
+                </div>
+              </Link>
+            );
+          })}
         </div>
       </div>
     </section>
@@ -69,10 +70,10 @@ export async function CategoriesSection() {
 
 export function CategoriesSectionSkeleton() {
   return (
-    <section className="border-y border-border/60 bg-white py-10 sm:py-16 lg:py-20 dark:border-white/10 dark:bg-black">
-      <div className="container mx-auto grid grid-cols-3 gap-3 px-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
-        {Array.from({ length: 3 }, (_, i) => (
-          <Skeleton key={i} className="h-28 rounded-2xl sm:h-52 sm:rounded-3xl" />
+    <section className="py-6 sm:py-10 lg:py-12">
+      <div className="container mx-auto grid max-w-5xl grid-cols-2 gap-3 px-4 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+        {Array.from({ length: 4 }, (_, i) => (
+          <Skeleton key={i} className="h-48 rounded-3xl" />
         ))}
       </div>
     </section>

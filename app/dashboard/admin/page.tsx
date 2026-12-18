@@ -16,6 +16,7 @@ import {
   getTotalCompletedRevenue,
   getUserCountsByRole,
 } from "@/lib/data/admin";
+import { getAllBannersForAdmin } from "@/lib/data/banners";
 import { getBookingCountsByStatus, getRecentBookings } from "@/lib/data/bookings";
 
 export const metadata: Metadata = {
@@ -32,10 +33,11 @@ export default function AdminDashboardPage() {
 
 async function AdminDashboard() {
   const user = await requireUser(["ADMIN"], "/dashboard/admin");
-  const [userCounts, bookingCounts, categories, services, technicians, allUsers, bookings, totalRevenue] =
+  const [userCounts, bookingCounts, banners, categories, services, technicians, allUsers, bookings, totalRevenue] =
     await Promise.all([
       getUserCountsByRole(),
       getBookingCountsByStatus(),
+      getAllBannersForAdmin(),
       getAdminCategories(),
       getAdminServices(),
       getAllTechniciansForAdmin(),
@@ -94,6 +96,7 @@ async function AdminDashboard() {
 
       <AdminPanel
         currentAdminId={user.id}
+        banners={banners}
         categories={categories}
         services={services}
         technicians={technicians}

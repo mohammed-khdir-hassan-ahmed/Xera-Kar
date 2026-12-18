@@ -70,3 +70,24 @@ export const services = pgTable(
     check("services_duration_chk", sql`${t.estimatedDurationMinutes} > 0`),
   ],
 );
+
+/* ------------------------------------------------------------------ */
+/* 6. promo_banners (Hero Ad & Offer Carousel)                         */
+/* ------------------------------------------------------------------ */
+
+export const promoBanners = pgTable(
+  "promo_banners",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    titleKu: varchar("title_ku", { length: 140 }).notNull(),
+    subtitleKu: varchar("subtitle_ku", { length: 260 }),
+    badgeKu: varchar("badge_ku", { length: 60 }),
+    ctaLabelKu: varchar("cta_label_ku", { length: 60 }),
+    linkUrl: text("link_url"),
+    imageUrl: text("image_url").notNull(),
+    sortOrder: integer("sort_order").notNull().default(0),
+    isActive: boolean("is_active").notNull().default(true),
+    ...timestamps(),
+  },
+  (t) => [index("promo_banners_active_order_idx").on(t.isActive, t.sortOrder)],
+);

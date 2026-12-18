@@ -1,22 +1,25 @@
 "use client";
 
-import { AlertCircle, ClipboardList, HardHat, LayoutGrid, Users, Wrench } from "lucide-react";
+import { AlertCircle, ClipboardList, HardHat, LayoutGrid, Megaphone, Users, Wrench } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { BannersManager } from "@/components/dashboard/admin/banners-manager";
 import { BookingsManager } from "@/components/dashboard/admin/bookings-manager";
 import { CategoriesManager } from "@/components/dashboard/admin/categories-manager";
 import { ServicesManager } from "@/components/dashboard/admin/services-manager";
 import { TechniciansManager } from "@/components/dashboard/admin/technicians-manager";
 import { UsersManager } from "@/components/dashboard/admin/users-manager";
 import type { AdminCategoryRow, AdminServiceRow, AdminTechnicianRow, AdminUserRow } from "@/lib/data/admin";
+import type { PromoBannerView } from "@/lib/data/banners";
 import type { BookingStatus, BookingView } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-type AdminTab = "categories" | "services" | "technicians" | "bookings" | "users";
+type AdminTab = "banners" | "categories" | "services" | "technicians" | "bookings" | "users";
 
 interface AdminPanelProps {
   currentAdminId: string;
+  banners: PromoBannerView[];
   categories: AdminCategoryRow[];
   services: AdminServiceRow[];
   technicians: AdminTechnicianRow[];
@@ -27,6 +30,7 @@ interface AdminPanelProps {
 
 export function AdminPanel({
   currentAdminId,
+  banners,
   categories,
   services,
   technicians,
@@ -34,7 +38,7 @@ export function AdminPanel({
   bookings,
   bookingCounts,
 }: AdminPanelProps) {
-  const [tab, setTab] = useState<AdminTab>("categories");
+  const [tab, setTab] = useState<AdminTab>("banners");
 
   const unverifiedTechs = technicians.filter((t) => !t.isVerified).length;
   const pendingBookings = bookingCounts.PENDING ?? 0;
@@ -46,6 +50,7 @@ export function AdminPanel({
     count: number;
     alertCount?: number;
   }[] = [
+    { value: "banners", label: "ڕیکلامەکان", icon: Megaphone, count: banners.length },
     { value: "categories", label: "پسپۆڕییەکان", icon: LayoutGrid, count: categories.length },
     { value: "services", label: "خزمەتگوزاری و نرخ", icon: Wrench, count: services.length },
     { value: "technicians", label: "وەستاکان", icon: HardHat, count: technicians.length, alertCount: unverifiedTechs },
@@ -116,6 +121,10 @@ export function AdminPanel({
             })}
           </TabsList>
         </div>
+
+        <TabsContent value="banners" className="mt-0 min-w-0">
+          <BannersManager banners={banners} />
+        </TabsContent>
 
         <TabsContent value="categories" className="mt-0 min-w-0">
           <CategoriesManager categories={categories} />

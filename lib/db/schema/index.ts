@@ -19,7 +19,7 @@ export * from "./auth";
 export * from "./relations";
 
 import type { bookings, bookingStatusLogs, notifications, reviews } from "./bookings";
-import type { serviceCategories, services } from "./catalog";
+import type { promoBanners, serviceCategories, services } from "./catalog";
 import type { technicianProfiles, technicianSchedules, technicianServices } from "./technicians";
 import type { customerAddresses, users } from "./users";
 
@@ -46,3 +46,5 @@ export type Review = typeof reviews.$inferSelect;
 export type NewReview = typeof reviews.$inferInsert;
 export type Notification = typeof notifications.$inferSelect;
 export type NewNotification = typeof notifications.$inferInsert;
+export type PromoBanner = typeof promoBanners.$inferSelect;
+export type NewPromoBanner = typeof promoBanners.$inferInsert;

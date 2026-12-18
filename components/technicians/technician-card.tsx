@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, BadgeCheck, MapPin, Star } from "lucide-react";
+import { ArrowLeft, Award, BadgeCheck, Briefcase, MapPin, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { CategoryIcon } from "@/components/shared/category-icon";
@@ -18,7 +18,7 @@ interface TechnicianCardProps {
   className?: string;
 }
 
-/** Modern photo-first marketplace card for technicians. */
+/** Official app-grade technician marketplace card for mobile & desktop. */
 export function TechnicianCard({ technician, className }: TechnicianCardProps) {
   const primary = technician.categories[0];
   const busy = !technician.isAvailable;
@@ -26,27 +26,18 @@ export function TechnicianCard({ technician, className }: TechnicianCardProps) {
   return (
     <Card
       className={cn(
-        "group flex h-full flex-col gap-0 overflow-hidden rounded-3xl border border-border/80 bg-white py-0 ring-0 transition-all duration-300 hover:-translate-y-1 hover:border-brand/40 hover:shadow-xl hover:shadow-brand/6 dark:border-white/12 dark:bg-zinc-950 dark:hover:shadow-black/70",
+        "group flex h-full flex-col gap-0 overflow-hidden rounded-3xl border border-border/80 bg-white py-0 shadow-2xs ring-0 transition-all duration-300 hover:-translate-y-1 hover:border-brand/40 hover:shadow-xl hover:shadow-brand/8 dark:border-white/12 dark:bg-zinc-950 dark:hover:shadow-black/70",
         className,
       )}
     >
-      {/* Top visual identity header */}
-      <div className="relative bg-gradient-to-b from-brand/[0.06] via-brand/[0.02] to-transparent px-5 pt-5 pb-4 dark:from-brand/[0.16] dark:via-brand/[0.04]">
-        <div className="mb-3.5 flex items-center justify-between gap-2">
-          <AvailabilityBadge isAvailable={technician.isAvailable} />
-          <span className="inline-flex items-center gap-1 rounded-full border border-border/70 bg-white/90 px-2.5 py-0.5 text-xs font-bold text-foreground shadow-2xs tabular-nums dark:border-white/12 dark:bg-zinc-900">
-            <Star className="size-3.5 fill-amber-400 text-amber-400" />
-            <span>{formatRating(technician.averageRating)}</span>
-            <span className="font-normal text-muted-foreground">({technician.totalReviews})</span>
-          </span>
-        </div>
-
-        <Link href={`/technicians/${technician.id}`} className="flex items-center gap-3.5">
-          <div className="relative shrink-0">
+      <CardContent className="flex flex-1 flex-col gap-3.5 p-4 sm:p-5">
+        {/* Top Row: Portrait Photo + Identity + Rating */}
+        <div className="flex items-start gap-3.5">
+          <Link href={`/technicians/${technician.id}`} className="relative shrink-0">
             <UserAvatar
               name={technician.fullName}
               src={technician.avatarUrl}
-              className="size-16 rounded-2xl ring-2 ring-white shadow-md shadow-black/5 dark:ring-zinc-900"
+              className="size-17 rounded-2xl ring-2 ring-brand/15 shadow-sm transition-transform duration-300 group-hover:scale-[1.03] sm:size-18 dark:ring-white/12"
               fallbackClassName="rounded-2xl bg-brand text-lg font-bold text-white"
             />
             <span
@@ -56,67 +47,65 @@ export function TechnicianCard({ technician, className }: TechnicianCardProps) {
               )}
               aria-hidden
             />
-          </div>
+          </Link>
 
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-1.5">
-              <h3 className="truncate text-base font-bold text-foreground transition-colors group-hover:text-brand dark:group-hover:text-[#7da0ff]">
-                {technician.fullName}
-              </h3>
-              {technician.isVerified && (
-                <BadgeCheck className="size-4.5 shrink-0 fill-sky-500 text-white dark:text-zinc-950" aria-label="پشتڕاستکراوە" />
-              )}
+          <div className="min-w-0 flex-1 space-y-1.5">
+            <div className="flex items-start justify-between gap-2">
+              <Link href={`/technicians/${technician.id}`} className="flex min-w-0 items-center gap-1">
+                <h3 className="truncate text-base font-bold text-foreground transition-colors group-hover:text-brand dark:group-hover:text-[#7da0ff]">
+                  {technician.fullName}
+                </h3>
+                {technician.isVerified && (
+                  <BadgeCheck className="size-4 shrink-0 fill-sky-500 text-white dark:text-zinc-950" aria-label="پشتڕاستکراوە" />
+                )}
+              </Link>
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-amber-400/15 px-2 py-0.5 text-xs font-bold text-amber-700 tabular-nums dark:text-amber-300">
+                <Star className="size-3 fill-amber-400 text-amber-400" />
+                {formatRating(technician.averageRating)}
+              </span>
             </div>
+
             {primary && (
-              <p className="mt-1 inline-flex max-w-full items-center gap-1.5 rounded-full bg-brand/10 px-2.5 py-0.5 text-xs font-semibold text-brand dark:bg-brand/20 dark:text-[#7da0ff]">
-                <CategoryIcon name={primary.iconName} className="size-3.5 shrink-0" />
+              <p className="inline-flex max-w-full items-center gap-1 rounded-full bg-brand/10 px-2.5 py-0.5 text-[11px] font-bold text-brand dark:bg-brand/20 dark:text-[#7da0ff]">
+                <CategoryIcon name={primary.iconName} className="size-3 shrink-0" />
                 <span className="truncate">{technician.categories.map((c) => c.nameKu).join("، ")}</span>
               </p>
             )}
-          </div>
-        </Link>
-      </div>
 
-      <CardContent className="flex flex-1 flex-col gap-3.5 px-5 pt-1 pb-4">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-medium text-muted-foreground tabular-nums">
+              <span className="inline-flex items-center gap-1">
+                <MapPin className="size-3 text-brand dark:text-[#7da0ff]" />
+                {technician.city}
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <Award className="size-3 text-brand dark:text-[#7da0ff]" />
+                {technician.yearsOfExperience} ساڵ
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <Briefcase className="size-3 text-emerald-600 dark:text-emerald-400" />
+                {technician.completedJobsCount} کار
+              </span>
+            </div>
+          </div>
+        </div>
+
         {technician.bio && (
           <p className="line-clamp-2 text-xs leading-relaxed text-muted-foreground">{technician.bio}</p>
         )}
 
-        {/* Clean 3-column stats strip */}
-        <div className="grid grid-cols-3 divide-x divide-x-reverse divide-border/70 rounded-2xl border border-border/70 bg-muted/35 py-2.5 text-center dark:divide-white/10 dark:border-white/10 dark:bg-zinc-900/60">
-          <div className="px-2">
-            <p className="text-[10px] font-medium text-muted-foreground">شار</p>
-            <p className="mt-0.5 truncate text-xs font-bold text-foreground">{technician.city}</p>
-          </div>
-          <div className="px-2">
-            <p className="text-[10px] font-medium text-muted-foreground">ئەزموون</p>
-            <p className="mt-0.5 text-xs font-bold text-foreground tabular-nums">{technician.yearsOfExperience} ساڵ</p>
-          </div>
-          <div className="px-2">
-            <p className="text-[10px] font-medium text-muted-foreground">تەواوکراو</p>
-            <p className="mt-0.5 text-xs font-bold text-foreground tabular-nums">{technician.completedJobsCount} کار</p>
-          </div>
-        </div>
-
-        {technician.serviceArea.length > 0 && (
-          <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <MapPin className="size-3.5 shrink-0 text-brand dark:text-[#7da0ff]" />
-            <span className="truncate">{technician.serviceArea.join("، ")}</span>
-          </p>
-        )}
-
+        {/* Services chips */}
         {technician.services.length > 0 && (
-          <div className="mt-auto flex flex-wrap gap-1.5 pt-1">
+          <div className="mt-auto flex flex-wrap gap-1.5">
             {technician.services.slice(0, 2).map((s) => (
               <span
                 key={s.id}
-                className="max-w-full truncate rounded-full border border-border/70 bg-background px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground dark:border-white/10 dark:bg-zinc-900"
+                className="max-w-full truncate rounded-full border border-border/70 bg-muted/40 px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground dark:border-white/10 dark:bg-zinc-900"
               >
                 {s.titleKu}
               </span>
             ))}
             {technician.services.length > 2 && (
-              <span className="rounded-full border border-border/70 bg-background px-2 py-0.5 text-[11px] font-semibold text-muted-foreground tabular-nums dark:border-white/10 dark:bg-zinc-900">
+              <span className="rounded-full border border-border/70 bg-muted/40 px-2 py-0.5 text-[11px] font-bold text-muted-foreground tabular-nums dark:border-white/10 dark:bg-zinc-900">
                 +{technician.services.length - 2}
               </span>
             )}
@@ -124,23 +113,26 @@ export function TechnicianCard({ technician, className }: TechnicianCardProps) {
         )}
       </CardContent>
 
-      {/* Clean footer with price + actions */}
-      <CardFooter className="flex flex-col gap-3 border-t border-border/70 bg-muted/20 px-5 py-4 dark:border-white/10 dark:bg-zinc-900/40">
-        <div className="flex w-full items-baseline justify-between">
-          <span className="text-xs font-medium text-muted-foreground">نرخی سەردان / پشکنین</span>
-          <span className="text-base font-bold text-foreground tabular-nums">
-            {technician.baseVisitFee > 0 ? formatPrice(technician.baseVisitFee, technician.currency) : "بێبەرامبەر"}
-          </span>
+      {/* Clean Footer: Price + Status + 2 Balanced Pill Actions */}
+      <CardFooter className="flex flex-col gap-3 border-t border-border/70 bg-muted/25 px-4 py-3.5 sm:px-5 dark:border-white/10 dark:bg-zinc-900/50">
+        <div className="flex w-full items-center justify-between gap-2">
+          <div className="flex items-baseline gap-1.5">
+            <span className="text-base font-bold text-brand tabular-nums dark:text-[#7da0ff]">
+              {technician.baseVisitFee > 0 ? formatPrice(technician.baseVisitFee, technician.currency) : "بێبەرامبەر"}
+            </span>
+            <span className="text-[11px] text-muted-foreground">/ پشکنین</span>
+          </div>
+          <AvailabilityBadge isAvailable={technician.isAvailable} />
         </div>
 
         <div className="grid w-full grid-cols-[1fr_auto] gap-2">
-          <Button asChild size="lg" variant={busy ? "outline" : "default"} className="h-10 rounded-full font-semibold">
+          <Button asChild size="lg" variant={busy ? "outline" : "default"} className="h-10 rounded-full text-xs font-bold sm:text-sm">
             <Link href={bookingHref(technician)}>
               {busy ? "داواکردن بۆ دواتر" : "داواکردنی ئێستا"}
-              <ArrowLeft className="size-4" />
+              <ArrowLeft className="size-3.5" />
             </Link>
           </Button>
-          <Button asChild variant="outline" size="lg" className="h-10 rounded-full px-4">
+          <Button asChild variant="outline" size="lg" className="h-10 rounded-full bg-white px-4 text-xs font-semibold sm:text-sm dark:bg-zinc-950">
             <Link href={`/technicians/${technician.id}`}>پڕۆفایل</Link>
           </Button>
         </div>

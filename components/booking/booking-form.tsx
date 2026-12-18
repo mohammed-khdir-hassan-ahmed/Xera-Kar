@@ -366,73 +366,84 @@ export function BookingForm({ categories, services, addresses, technician, defau
 
             {urgency === "NORMAL" && (
               <div className="grid gap-4 rounded-2xl border border-border/70 bg-muted/40 p-4 dark:border-white/10 dark:bg-zinc-900/70">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs font-medium text-muted-foreground">هەڵبژاردنی خێرا:</span>
-                  {[
-                    { label: "ئەمڕۆ", offset: 0 },
-                    { label: "سبەینێ", offset: 1 },
-                    { label: "دووسبەی", offset: 2 },
-                  ].map((d) => {
-                    const iso = offsetIsoDate(d.offset);
-                    const active = scheduledDate === iso;
-                    return (
-                      <button
-                        key={d.label}
-                        type="button"
-                        onClick={() => setScheduledDate(iso)}
-                        className={cn(
-                          "rounded-full border px-3 py-1 text-xs font-semibold transition-colors",
-                          active
-                            ? "border-brand bg-brand text-white"
-                            : "border-border bg-white text-foreground hover:border-brand/40 dark:border-white/12 dark:bg-zinc-950",
-                        )}
-                      >
-                        {d.label}
-                      </button>
-                    );
-                  })}
+                {/* Visual 7-Day App Calendar Strip */}
+                <div className="grid gap-2">
+                  <span className="text-xs font-bold text-foreground">ڕۆژی سەردان هەڵبژێرە</span>
+                  <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+                    {Array.from({ length: 7 }, (_, offset) => {
+                      const iso = offsetIsoDate(offset);
+                      const d = new Date(`${iso}T12:00:00Z`);
+                      const dayNum = d.getUTCDate();
+                      const weekdayNames = ["یەکشەممە", "دووشەممە", "سێشەممە", "چوارشەممە", "پێنجشەممە", "هەینی", "شەممە"];
+                      const label = offset === 0 ? "ئەمڕۆ" : offset === 1 ? "سبەینێ" : weekdayNames[d.getUTCDay()];
+                      const active = scheduledDate === iso;
+                      return (
+                        <button
+                          key={iso}
+                          type="button"
+                          onClick={() => setScheduledDate(iso)}
+                          className={cn(
+                            "flex min-w-[4.5rem] shrink-0 flex-col items-center gap-1 rounded-2xl border px-3 py-2.5 transition-all",
+                            active
+                              ? "border-brand bg-brand text-white shadow-md shadow-brand/25"
+                              : "border-border/80 bg-white text-foreground hover:border-brand/40 dark:border-white/12 dark:bg-zinc-950",
+                          )}
+                        >
+                          <span className={cn("text-[10px] font-semibold", active ? "text-white/85" : "text-muted-foreground")}>
+                            {label}
+                          </span>
+                          <span className="text-lg font-bold tabular-nums">{dayNum}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
 
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <FormField id="scheduledDate" label="بەروار" error={errors.scheduledDate} required>
+                {/* Visual Time Slot Grid */}
+                <div className="grid gap-2">
+                  <span className="text-xs font-bold text-foreground">کاتی گونجاو هەڵبژێرە</span>
+                  <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+                    {TIME_PRESETS.map((slot) => {
+                      const active = scheduledTime === slot.value;
+                      return (
+                        <button
+                          key={slot.value}
+                          type="button"
+                          onClick={() => setScheduledTime(slot.value)}
+                          className={cn(
+                            "h-10 rounded-xl border text-xs font-bold tabular-nums transition-all",
+                            active
+                              ? "border-brand bg-brand text-white shadow-sm shadow-brand/20"
+                              : "border-border/80 bg-white text-foreground hover:border-brand/40 dark:border-white/12 dark:bg-zinc-950",
+                          )}
+                        >
+                          {slot.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Custom date & time fallback inputs */}
+                <div className="grid gap-3 border-t border-border/60 pt-3 sm:grid-cols-2 dark:border-white/10">
+                  <FormField id="scheduledDate" label="بەرواری ورد" error={errors.scheduledDate} required>
                     <Input
                       {...fieldA11y("scheduledDate", errors.scheduledDate)}
                       type="date"
                       value={scheduledDate}
                       onChange={(e) => setScheduledDate(e.target.value)}
-                      className="h-11 rounded-xl bg-white tabular-nums dark:bg-zinc-950"
+                      className="h-10 rounded-xl bg-white tabular-nums dark:bg-zinc-950"
                     />
                   </FormField>
-                  <FormField id="scheduledTime" label="کات" error={errors.scheduledTime} required>
+                  <FormField id="scheduledTime" label="کاتی ورد" error={errors.scheduledTime} required>
                     <Input
                       {...fieldA11y("scheduledTime", errors.scheduledTime)}
                       type="time"
                       value={scheduledTime}
                       onChange={(e) => setScheduledTime(e.target.value)}
-                      className="h-11 rounded-xl bg-white tabular-nums dark:bg-zinc-950"
+                      className="h-10 rounded-xl bg-white tabular-nums dark:bg-zinc-950"
                     />
                   </FormField>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-1.5">
-                  {TIME_PRESETS.map((slot) => {
-                    const active = scheduledTime === slot.value;
-                    return (
-                      <button
-                        key={slot.value}
-                        type="button"
-                        onClick={() => setScheduledTime(slot.value)}
-                        className={cn(
-                          "rounded-full border px-3 py-1 text-xs font-medium tabular-nums transition-colors",
-                          active
-                            ? "border-brand bg-brand/10 font-semibold text-brand dark:bg-brand/25 dark:text-brand-100"
-                            : "border-border bg-white text-muted-foreground hover:border-brand/40 hover:text-foreground dark:border-white/12 dark:bg-zinc-950",
-                        )}
-                      >
-                        {slot.label}
-                      </button>
-                    );
-                  })}
                 </div>
               </div>
             )}

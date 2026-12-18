@@ -8,6 +8,7 @@ import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getAuthState, isSuperAdminEmail, safeNextPath } from "@/lib/auth/session";
+import { isPhoneVerifiedInCookie, isWhatsAppConfigured } from "@/lib/auth/whatsapp-otp";
 import { CACHE_TAGS, CITIES, dashboardPathFor } from "@/lib/constants";
 import { db } from "@/lib/db";
 import {
@@ -54,6 +55,19 @@ export async function completeOnboardingAction(_prev: ActionState, formData: For
   if (!parsed.success) return parsed.state;
   const data = parsed.data;
   const values = formValues(formData);
+
+  // Enforce WhatsApp OTP phone verification when Meta WhatsApp Cloud API is configured
+  if (isWhatsAppConfigured()) {
+    const verified = await isPhoneVerifiedInCookie(userId, data.phone);
+    if (!verified) {
+      return {
+        ok: false,
+        message: "تکایە سەرەتا ژمارە مۆبایلەکەت بە کۆدی واتسئەپ پشتڕاست بکەرەوە",
+        fieldErrors: { phone: "پشتڕاستکردنەوەی واتسئەپ پێویستە" },
+        values,
+      };
+    }
+  }
 
   const clerkUser = await currentUser();
   const primary = clerkUser?.emailAddresses.find((e) => e.id === clerkUser.primaryEmailAddressId);

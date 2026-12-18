@@ -16,16 +16,16 @@ export default function HomePage() {
       <Suspense fallback={<CategoriesSectionSkeleton />}>
         <CategoriesSection />
       </Suspense>
-      <HowItWorks />
       <Suspense
         fallback={
-          <div className="container mx-auto px-4 py-20">
-            <TechnicianGridSkeleton count={4} />
+          <div className="container mx-auto max-w-6xl px-4 py-10">
+            <TechnicianGridSkeleton count={6} />
           </div>
         }
       >
         <FeaturedTechnicians />
       </Suspense>
+      <HowItWorks />
       <TrustGuarantees />
       <Suspense fallback={null}>
         <TestimonialsSection />

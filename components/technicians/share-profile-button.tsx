@@ -29,9 +29,9 @@ export function ShareProfileButton({ name }: { name: string }) {
   };
 
   return (
-    <Button type="button" variant="outline" size="lg" onClick={handleShare} className="w-full rounded-full">
-      {copied ? <Check className="size-4 text-emerald-600" /> : <Share2 className="size-4" />}
-      {copied ? "لینکەکە کۆپی کرا" : "هاوبەشکردنی پڕۆفایل"}
+    <Button type="button" variant="outline" size="sm" onClick={handleShare} className="h-9 w-full rounded-full text-xs font-semibold">
+      {copied ? <Check className="size-3.5 text-emerald-600" /> : <Share2 className="size-3.5" />}
+      {copied ? "کۆپی کرا" : "هاوبەشکردن"}
     </Button>
   );
 }

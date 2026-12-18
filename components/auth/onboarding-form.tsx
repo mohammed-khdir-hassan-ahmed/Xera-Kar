@@ -1,7 +1,8 @@
 "use client";
 
-import { Loader2 } from "lucide-react";
+import { CheckCircle2, Loader2, MessageCircle } from "lucide-react";
 import { useState } from "react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { AuthAlert, AuthField, authPrimaryButtonClass } from "@/components/auth/auth-field";
@@ -26,12 +27,84 @@ interface OnboardingFormProps {
   next?: string;
 }
 
-/** One-time profile step after signing up with Clerk. */
+/** One-time profile step after signing up with Clerk, with Meta WhatsApp OTP phone verification. */
 export function OnboardingForm({ email, defaultName, defaultRole = "CUSTOMER", categories, next }: OnboardingFormProps) {
   const { state, onSubmit, pending, errors } = useFormAction(completeOnboardingAction, initialState);
   const [role, setRole] = useState<"CUSTOMER" | "TECHNICIAN">((state.values?.role as "TECHNICIAN") ?? defaultRole);
   const [city, setCity] = useState(state.values?.city ?? "");
   const [categorySlug, setCategorySlug] = useState(state.values?.categorySlug ?? "");
+
+  // WhatsApp OTP state
+  const [phone, setPhone] = useState(state.values?.phone ?? "");
+  const [otpSent, setOtpSent] = useState(false);
+  const [otpCode, setOtpCode] = useState("");
+  const [phoneVerified, setPhoneVerified] = useState(false);
+  const [otpSending, setOtpSending] = useState(false);
+  const [otpVerifying, setOtpVerifying] = useState(false);
+
+  const handlePhoneChange = (val: string) => {
+    setPhone(val);
+    if (phoneVerified) {
+      setPhoneVerified(false);
+      setOtpSent(false);
+      setOtpCode("");
+    }
+  };
+
+  const handleSendWhatsAppOtp = async () => {
+    const cleaned = phone.replace(/\D/g, "");
+    if (!/^07\d{9}$/.test(cleaned)) {
+      toast.error("ژمارەی مۆبایل دەبێت 11 ژمارە بێت و بە 07 دەست پێبکات");
+      return;
+    }
+    setOtpSending(true);
+    try {
+      const res = await fetch("/api/otp/whatsapp/send", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone: cleaned }),
+      });
+      const data = (await res.json().catch(() => null)) as { ok?: boolean; message?: string } | null;
+      if (res.ok && data?.ok) {
+        setOtpSent(true);
+        toast.success(data.message ?? "کۆد نێردرا بۆ واتسئەپەکەت");
+      } else {
+        toast.error(data?.message ?? "نەتوانرا کۆد بنێردرێت");
+      }
+    } catch {
+      toast.error("هەڵەی پەیوەندی ڕوویدا");
+    } finally {
+      setOtpSending(false);
+    }
+  };
+
+  const handleVerifyWhatsAppOtp = async () => {
+    const code = otpCode.replace(/\D/g, "");
+    if (code.length !== 6) {
+      toast.error("تکایە کۆدە 6 ژمارەییەکە بە تەواوی بنووسە");
+      return;
+    }
+    setOtpVerifying(true);
+    try {
+      const res = await fetch("/api/otp/whatsapp/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone: phone.replace(/\D/g, ""), code }),
+      });
+      const data = (await res.json().catch(() => null)) as { ok?: boolean; message?: string } | null;
+      if (res.ok && data?.ok) {
+        setPhoneVerified(true);
+        setOtpSent(false);
+        toast.success(data.message ?? "ژمارە مۆبایل پشتڕاست کرایەوە");
+      } else {
+        toast.error(data?.message ?? "کۆدەکە هەڵەیە");
+      }
+    } catch {
+      toast.error("هەڵەی پەیوەندی ڕوویدا");
+    } finally {
+      setOtpVerifying(false);
+    }
+  };
 
   return (
     <div className="w-full">
@@ -51,11 +124,71 @@ export function OnboardingForm({ email, defaultName, defaultRole = "CUSTOMER", c
         <RoleSelector value={role} onValueChange={setRole} />
 
         <AuthField id="fullName" label="ناوی تەواو" error={errors.fullName} showLabel>
-          <AuthInput {...fieldA11y("fullName", errors.fullName)} autoComplete="name" placeholder="بۆ نموونە: ئاراس محەمەد" defaultValue={state.values?.fullName ?? defaultName} />
+          <AuthInput
+            {...fieldA11y("fullName", errors.fullName)}
+            autoComplete="name"
+            placeholder="بۆ نموونە: ئاراس محەمەد"
+            defaultValue={state.values?.fullName ?? defaultName}
+          />
         </AuthField>
-        <AuthField id="phone" label="ژمارەی مۆبایل" error={errors.phone} showLabel>
-          <AuthInput {...fieldA11y("phone", errors.phone)} ltr type="tel" inputMode="numeric" autoComplete="tel" placeholder="07XX XXX XXXX" defaultValue={state.values?.phone} />
+
+        <AuthField id="phone" label="ژمارەی مۆبایل (واتسئەپ)" error={errors.phone} showLabel>
+          <div className="flex gap-2">
+            <AuthInput
+              {...fieldA11y("phone", errors.phone)}
+              ltr
+              type="tel"
+              inputMode="numeric"
+              autoComplete="tel"
+              placeholder="07XX XXX XXXX"
+              value={phone}
+              onChange={(e) => handlePhoneChange(e.target.value)}
+            />
+            {phoneVerified ? (
+              <span className="inline-flex h-12 shrink-0 items-center gap-1.5 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 text-xs font-bold text-emerald-700">
+                <CheckCircle2 className="size-4" />
+                پشتڕاستکرا
+              </span>
+            ) : (
+              <Button
+                type="button"
+                variant="outline"
+                disabled={otpSending}
+                onClick={handleSendWhatsAppOtp}
+                className="h-12 shrink-0 rounded-2xl border-emerald-500/40 bg-emerald-500/8 px-3.5 text-xs font-bold text-emerald-700 hover:bg-emerald-500/15"
+              >
+                {otpSending ? <Loader2 className="size-4 animate-spin" /> : <MessageCircle className="size-4" />}
+                {otpSent ? "دووبارە ناردن" : "کۆدی واتسئەپ"}
+              </Button>
+            )}
+          </div>
+
+          {otpSent && !phoneVerified && (
+            <div className="mt-2 flex items-center gap-2 rounded-2xl border border-emerald-500/25 bg-emerald-500/5 p-2.5">
+              <input
+                type="text"
+                inputMode="numeric"
+                maxLength={6}
+                dir="ltr"
+                value={otpCode}
+                onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                placeholder="123456"
+                className="h-10 min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 text-center font-mono text-base font-bold tracking-[0.35em] text-navy outline-none focus:border-brand"
+              />
+              <Button
+                type="button"
+                size="sm"
+                disabled={otpVerifying || otpCode.length !== 6}
+                onClick={handleVerifyWhatsAppOtp}
+                className="h-10 shrink-0 rounded-xl px-4 text-xs font-bold"
+              >
+                {otpVerifying && <Loader2 className="size-3.5 animate-spin" />}
+                پشتڕاستکردنەوە
+              </Button>
+            </div>
+          )}
         </AuthField>
+
         <div className={cn("grid gap-4", role === "TECHNICIAN" && "@sm:grid-cols-2")}>
           <AuthField id="city" label="شار" error={errors.city} showLabel>
             <Select name="city" value={city} onValueChange={setCity}>

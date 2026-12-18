@@ -116,4 +116,5 @@ export const CACHE_TAGS = {
   catalog: "catalog",
   technicians: "technicians",
   stats: "stats",
+  banners: "banners",
 } as const;

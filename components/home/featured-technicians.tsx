@@ -1,30 +1,32 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { SectionHeading } from "@/components/shared/section-heading";
 import { TechnicianGrid } from "@/components/technicians/technician-grid";
 import { getFeaturedTechnicians } from "@/lib/data/technicians";
 
 export async function FeaturedTechnicians() {
-  const technicians = await getFeaturedTechnicians(4);
+  const technicians = await getFeaturedTechnicians(6);
   return (
-    <section className="container mx-auto px-4 py-20">
-      <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
-        <SectionHeading
-          align="start"
-          eyebrow="باشترینەکان"
-          title="تەکنیکارە بەرزترین هەڵسەنگێنراوەکان"
-          description="هەموویان پشتڕاستکراونەتەوە و لەلایەن کڕیارانەوە هەڵسەنگێنراون."
-        />
-        <Button asChild variant="outline" size="xl" className="rounded-full px-6">
-          <Link href="/technicians">
-            بینینی هەموو تەکنیکارەکان
-            <ArrowLeft />
+    <section className="py-8 sm:py-14">
+      <div className="container mx-auto max-w-6xl px-4">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-bold tracking-tight text-foreground sm:text-2xl">باشترین وەستاکانمان</h2>
+            <p className="mt-0.5 hidden text-sm text-muted-foreground sm:block">
+              هەموویان پشتڕاستکراونەتەوە و لەلایەن کڕیارانەوە هەڵسەنگێنراون.
+            </p>
+          </div>
+          <Link
+            href="/technicians"
+            className="inline-flex shrink-0 items-center gap-1 rounded-full bg-brand/10 px-3.5 py-1.5 text-xs font-bold text-brand transition-colors hover:bg-brand hover:text-white sm:text-sm dark:bg-brand/20 dark:text-[#7da0ff]"
+          >
+            هەموو ببینە
+            <ArrowLeft className="size-3.5 sm:size-4" />
           </Link>
-        </Button>
-      </div>
-      <div className="mt-10">
-        <TechnicianGrid technicians={technicians} />
+        </div>
+
+        <div className="mt-5 sm:mt-7">
+          <TechnicianGrid technicians={technicians} />
+        </div>
       </div>
     </section>
   );
