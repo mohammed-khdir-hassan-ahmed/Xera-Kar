@@ -5,7 +5,7 @@ import { generateOtpCode, hashSecretValue } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { otpCodes, users } from "@/lib/db/schema";
 import { normalizeIraqPhone, toLocalIraqPhone } from "@/lib/phone";
-import { sendWhatsAppOTP } from "@/lib/whatsapp";
+import { sendTelegramOTP } from "@/lib/telegram";
 
 const MAX_REQUESTS_WINDOW = 5;
 const WINDOW_MS = 10 * 60 * 1000;
@@ -16,7 +16,10 @@ const OTP_EXPIRY_MS = 60 * 1000; // 1 minute
  * Verifies phone + password, then sends a 1-minute 6-digit OTP to that user's WhatsApp.
  */
 export async function POST(request: Request) {
-  const body = (await request.json().catch(() => null)) as { phone?: string; password?: string } | null;
+  const body = (await request.json().catch(() => null)) as {
+    phone?: string;
+    password?: string;
+  } | null;
   const phone = normalizeIraqPhone(body?.phone ?? "");
   const password = body?.password ?? "";
 
@@ -74,16 +77,23 @@ export async function POST(request: Request) {
     isUsed: false,
   });
 
-  const sent = await sendWhatsAppOTP(phone, code);
+  const sent = await sendTelegramOTP(phone, code);
   if (!sent.ok) {
-    return NextResponse.json({ ok: false, message: sent.error ?? "نەتوانرا کۆد بنێردرێت بۆ واتسئەپ" }, { status: 502 });
+    return NextResponse.json(
+      {
+        ok: false,
+        needsTelegramStart: sent.needsTelegramStart,
+        telegramBotUrl: sent.telegramBotUrl,
+        message: sent.error ?? "نەتوانرا کۆد بنێردرێت بۆ تێلەگرام",
+      },
+      { status: sent.needsTelegramStart ? 428 : 502 },
+    );
   }
 
   return NextResponse.json({
     ok: true,
     phone,
-    message: sent.devMode
-      ? `دۆخی تاقیکردنەوە: کۆدەکە (${code})ـە`
-      : "وشەی نهێنی دروست بوو! کۆدی 6 ژمارەیی بۆ واتسئەپەکەت نێردرا (بۆ ماوەی 1 خولەک کار دەکات).",
+    channel: "telegram",
+    message: "وشەی نهێنی دروست بوو! کۆدی 6 ژمارەیی بۆ تێلەگرامەکەت نێردرا (بۆ ماوەی 1 خولەک کار دەکات).",
   });
 }

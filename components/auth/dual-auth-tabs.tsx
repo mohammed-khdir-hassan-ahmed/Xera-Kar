@@ -1,7 +1,7 @@
 "use client";
 
 import { SignIn, SignUp } from "@clerk/nextjs";
-import { Mail, MessageCircle } from "lucide-react";
+import { Mail, Send } from "lucide-react";
 import { useState } from "react";
 import { authAppearance } from "@/components/auth/clerk-appearance";
 import { WhatsAppAuthFlow } from "@/components/auth/whatsapp-auth-flow";
@@ -47,8 +47,8 @@ export function DualAuthTabs({ mode, categories, defaultRole = "CUSTOMER", redir
               : "text-slate-500 hover:text-navy",
           )}
         >
-          <MessageCircle className={cn("size-3.5", method === "whatsapp" ? "text-emerald-600" : "text-slate-400")} />
-          واتسئەپ
+          <Send className={cn("size-3.5", method === "whatsapp" ? "text-sky-500" : "text-slate-400")} />
+          تێلەگرام
         </button>
       </div>
 

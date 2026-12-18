@@ -65,6 +65,18 @@ export const sessions = pgTable(
   (t) => [index("sessions_user_expires_idx").on(t.userId, t.expiresAt)],
 );
 
+/* ------------------------------------------------------------------ */
+/* 15. telegram_links (phone -> Telegram chat_id for unlimited OTPs)   */
+/* ------------------------------------------------------------------ */
+
+export const telegramLinks = pgTable("telegram_links", {
+  phone: varchar("phone", { length: 20 }).primaryKey(),
+  chatId: varchar("chat_id", { length: 64 }).notNull(),
+  username: varchar("username", { length: 100 }),
+  updatedAt: timestamp("updated_at", { withTimezone: true, mode: "date" }).defaultNow().notNull(),
+});
+
 export type EmailOtp = typeof emailOtps.$inferSelect;
 export type OtpCode = typeof otpCodes.$inferSelect;
 export type SessionRow = typeof sessions.$inferSelect;
+export type TelegramLink = typeof telegramLinks.$inferSelect;

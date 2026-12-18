@@ -12,6 +12,7 @@ import {
   MessageCircle,
   Phone,
   RefreshCw,
+  Send,
   ShieldCheck,
   UserRound,
 } from "lucide-react";
@@ -69,6 +70,8 @@ export function WhatsAppAuthFlow({
   const [categorySlug, setCategorySlug] = useState<string>(categories[0]?.slug ?? "");
 
   // OTP state
+  const [channel, setChannel] = useState<"telegram" | "whatsapp">("telegram");
+  const [telegramLinkUrl, setTelegramLinkUrl] = useState<string | null>(null);
   const [digits, setDigits] = useState<string[]>(["", "", "", "", "", ""]);
   const [countdown, setCountdown] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -87,6 +90,7 @@ export function WhatsAppAuthFlow({
     setStep(1);
     setDigits(["", "", "", "", "", ""]);
     setCountdown(0);
+    setTelegramLinkUrl(null);
     if (nextMode === "forgot") {
       setPassword("");
     }
@@ -100,18 +104,27 @@ export function WhatsAppAuthFlow({
       return;
     }
     setBusy(true);
+    setTelegramLinkUrl(null);
     try {
       const res = await fetch("/api/auth/forgot-password", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ phone }),
+        body: JSON.stringify({ phone, channel }),
       });
-      const data = (await res.json().catch(() => null)) as { ok?: boolean; message?: string } | null;
+      const data = (await res.json().catch(() => null)) as {
+        ok?: boolean;
+        message?: string;
+        needsTelegramStart?: boolean;
+        telegramBotUrl?: string;
+      } | null;
       if (!res.ok || !data?.ok) {
+        if (data?.needsTelegramStart && data.telegramBotUrl) {
+          setTelegramLinkUrl(data.telegramBotUrl);
+        }
         toast.error(data?.message ?? "نەتوانرا کۆد بنێردرێت");
         return;
       }
-      toast.success(data.message ?? "کۆد نێردرا بۆ واتسئەپەکەت");
+      toast.success(data.message ?? "کۆد نێردرا");
       setDigits(["", "", "", "", "", ""]);
       setCountdown(60);
       setStep(2);
@@ -194,18 +207,27 @@ export function WhatsAppAuthFlow({
     }
 
     setBusy(true);
+    setTelegramLinkUrl(null);
     try {
       const res = await fetch("/api/auth/login-password", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ phone, password }),
+        body: JSON.stringify({ phone, password, channel }),
       });
-      const data = (await res.json().catch(() => null)) as { ok?: boolean; message?: string } | null;
+      const data = (await res.json().catch(() => null)) as {
+        ok?: boolean;
+        message?: string;
+        needsTelegramStart?: boolean;
+        telegramBotUrl?: string;
+      } | null;
       if (!res.ok || !data?.ok) {
+        if (data?.needsTelegramStart && data.telegramBotUrl) {
+          setTelegramLinkUrl(data.telegramBotUrl);
+        }
         toast.error(data?.message ?? "زانیارییەکان هەڵەن");
         return;
       }
-      toast.success(data.message ?? "کۆد نێردرا بۆ واتسئەپەکەت");
+      toast.success(data.message ?? "کۆد نێردرا");
       setDigits(["", "", "", "", "", ""]);
       setCountdown(60);
       setStep(2);
@@ -240,14 +262,23 @@ export function WhatsAppAuthFlow({
     }
 
     setBusy(true);
+    setTelegramLinkUrl(null);
     try {
       const res = await fetch("/api/auth/send-otp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ phone }),
+        body: JSON.stringify({ phone, channel }),
       });
-      const data = (await res.json().catch(() => null)) as { ok?: boolean; message?: string } | null;
+      const data = (await res.json().catch(() => null)) as {
+        ok?: boolean;
+        message?: string;
+        needsTelegramStart?: boolean;
+        telegramBotUrl?: string;
+      } | null;
       if (!res.ok || !data?.ok) {
+        if (data?.needsTelegramStart && data.telegramBotUrl) {
+          setTelegramLinkUrl(data.telegramBotUrl);
+        }
         toast.error(data?.message ?? "نەتوانرا کۆد بنێردرێت");
         return;
       }
@@ -360,14 +391,31 @@ export function WhatsAppAuthFlow({
 
   const isOtpScreen = (mode === "login" && step === 2) || (mode === "register" && step === 3);
 
+  const telegramConnectCard = telegramLinkUrl ? (
+    <div className="grid gap-2.5 rounded-2xl border border-sky-200 bg-sky-50/70 p-3.5 text-center">
+      <p className="text-xs leading-relaxed font-semibold text-sky-900">
+        بۆ وەرگرتنی کۆد لە تێلەگرام، تەنها 1 جار کلیک لە دوگمەی خوارەوە بکە و لە تێلەگرام <b>Start</b> دابگرە، پاشان دووبارە کلیک لە بەردەوامبوون بکە:
+      </p>
+      <a
+        href={telegramLinkUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-sky-500 px-4 text-xs font-bold text-white shadow-sm transition-all hover:bg-sky-600"
+      >
+        <Send className="size-3.5" />
+        بەستنەوەی تێلەگرام (@xerakar_otp_bot)
+      </a>
+    </div>
+  ) : null;
+
   return (
     <div className="grid w-full gap-5">
       {/* ==================== LOGIN STEP 1: Phone + Password ==================== */}
       {mode === "login" && step === 1 && (
         <form onSubmit={handleLoginPassword} className="grid gap-4">
           <div className="space-y-1 text-center">
-            <h1 className="text-xl font-bold tracking-tight text-navy sm:text-2xl">چوونەژوورەوە بە واتسئەپ</h1>
-            <p className="text-xs text-slate-500">ژمارە مۆبایل و وشەی نهێنیت بنووسە، پاشان کۆدی 1 خولەکی بۆ واتسئەپت دێت.</p>
+            <h1 className="text-xl font-bold tracking-tight text-navy sm:text-2xl">چوونەژوورەوە بە تێلەگرام</h1>
+            <p className="text-xs text-slate-500">ژمارە مۆبایل و وشەی نهێنیت بنووسە، پاشان کۆدی 1 خولەکی بۆ تێلەگرامت دێت.</p>
           </div>
 
           <div className="grid gap-1.5">
@@ -421,12 +469,14 @@ export function WhatsAppAuthFlow({
             </div>
           </div>
 
+          {telegramConnectCard}
+
           <Button
             type="submit"
             disabled={busy}
             className="mt-1 h-12 w-full rounded-full bg-brand text-sm font-bold text-white shadow-lg shadow-brand/25 hover:bg-brand-600"
           >
-            {busy ? <Loader2 className="size-4 animate-spin" /> : <MessageCircle className="size-4" />}
+            {busy ? <Loader2 className="size-4 animate-spin" /> : channel === "telegram" ? <Send className="size-4" /> : <MessageCircle className="size-4" />}
             {busy ? "ناردنی کۆد..." : "بەردەوامبوون"}
           </Button>
 
@@ -575,11 +625,11 @@ export function WhatsAppAuthFlow({
         <form onSubmit={handleRegisterSendOtp} className="grid gap-4">
           <div className="space-y-1 text-center">
             <h1 className="text-xl font-bold tracking-tight text-navy sm:text-2xl">ژمارە مۆبایلەکەت بنووسە</h1>
-            <p className="text-xs text-slate-500">کۆدی 6 ژمارەیی ڕاستەوخۆ دەنێرین بۆ واتسئەپی ئەم ژمارەیە (1 خولەک کار دەکات).</p>
+            <p className="text-xs text-slate-500">کۆدی 6 ژمارەیی ڕاستەوخۆ دەنێرین بۆ تێلەگرامەکەت (1 خولەک کار دەکات).</p>
           </div>
 
           <div className="grid gap-1.5">
-            <Label htmlFor="reg-phone" className="text-xs font-bold text-slate-700">ژمارەی مۆبایل (واتسئەپ) *</Label>
+            <Label htmlFor="reg-phone" className="text-xs font-bold text-slate-700">ژمارەی مۆبایل (تێلەگرام) *</Label>
             <div className="relative">
               <Phone className="pointer-events-none absolute inset-y-0 start-3.5 my-auto size-4 text-slate-400" />
               <Input
@@ -596,13 +646,15 @@ export function WhatsAppAuthFlow({
             </div>
           </div>
 
+          {telegramConnectCard}
+
           <Button
             type="submit"
             disabled={busy}
-            className="h-12 w-full rounded-2xl bg-brand text-sm font-bold text-white shadow-lg shadow-brand/25 hover:bg-brand-600"
+            className="h-12 w-full rounded-full bg-brand text-sm font-bold text-white shadow-lg shadow-brand/25 hover:bg-brand-600"
           >
-            {busy ? <Loader2 className="size-4 animate-spin" /> : <MessageCircle className="size-4" />}
-            {busy ? "ناردنی کۆد..." : "ناردنی کۆدی واتسئەپ"}
+            {busy ? <Loader2 className="size-4 animate-spin" /> : channel === "telegram" ? <Send className="size-4" /> : <MessageCircle className="size-4" />}
+            {busy ? "ناردنی کۆد..." : channel === "telegram" ? "ناردنی کۆدی تێلەگرام" : "ناردنی کۆدی واتسئەپ"}
           </Button>
 
           <button
@@ -625,7 +677,7 @@ export function WhatsAppAuthFlow({
             </span>
             <h1 className="text-xl font-bold tracking-tight text-navy sm:text-2xl">گۆڕینی وشەی نهێنی</h1>
             <p className="text-xs text-slate-500">
-              ژمارە مۆبایلەکەت بنووسە تا کۆدی 1 خولەکیی پشتڕاستکردنەوە بۆ واتسئەپەکەت بنێرین.
+              ژمارە مۆبایلەکەت بنووسە تا کۆدی 1 خولەکیی پشتڕاستکردنەوە بۆ تێلەگرامت بنێرین.
             </p>
           </div>
 
@@ -647,13 +699,15 @@ export function WhatsAppAuthFlow({
             </div>
           </div>
 
+          {telegramConnectCard}
+
           <Button
             type="submit"
             disabled={busy}
-            className="h-12 w-full rounded-2xl bg-brand text-sm font-bold text-white shadow-lg shadow-brand/25 hover:bg-brand-600"
+            className="h-12 w-full rounded-full bg-brand text-sm font-bold text-white shadow-lg shadow-brand/25 hover:bg-brand-600"
           >
-            {busy ? <Loader2 className="size-4 animate-spin" /> : <MessageCircle className="size-4" />}
-            {busy ? "ناردنی کۆد..." : "ناردنی کۆدی واتسئەپ"}
+            {busy ? <Loader2 className="size-4 animate-spin" /> : channel === "telegram" ? <Send className="size-4" /> : <MessageCircle className="size-4" />}
+            {busy ? "ناردنی کۆد..." : channel === "telegram" ? "ناردنی کۆدی تێلەگرام" : "ناردنی کۆدی واتسئەپ"}
           </Button>
 
           <button
@@ -671,12 +725,12 @@ export function WhatsAppAuthFlow({
       {mode === "forgot" && step === 2 && (
         <div className="grid gap-5">
           <div className="space-y-1.5 text-center">
-            <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-emerald-500/12 text-emerald-600">
-              <MessageCircle className="size-6" />
+            <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-sky-500/12 text-sky-600">
+              <Send className="size-6" />
             </span>
-            <h1 className="text-xl font-bold tracking-tight text-navy sm:text-2xl">کۆدی واتسئەپەکە بنووسە</h1>
+            <h1 className="text-xl font-bold tracking-tight text-navy sm:text-2xl">کۆدی تێلەگرامەکە بنووسە</h1>
             <p className="text-xs text-slate-500">
-              کۆدی 6 ژمارەیی بۆ واتسئەپی{" "}
+              کۆدی 6 ژمارەیی بۆ تێلەگرامی{" "}
               <span dir="ltr" className="font-bold text-navy tabular-nums">{phone}</span>{" "}
               نێردرا (بۆ ماوەی 1 خولەک کار دەکات).
             </p>
@@ -810,12 +864,12 @@ export function WhatsAppAuthFlow({
       {isOtpScreen && (
         <div className="grid gap-5">
           <div className="space-y-1.5 text-center">
-            <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-emerald-500/12 text-emerald-600">
-              <MessageCircle className="size-6" />
+            <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-sky-500/12 text-sky-600">
+              <Send className="size-6" />
             </span>
-            <h1 className="text-xl font-bold tracking-tight text-navy sm:text-2xl">کۆدی واتسئەپەکە بنووسە</h1>
+            <h1 className="text-xl font-bold tracking-tight text-navy sm:text-2xl">کۆدی تێلەگرامەکە بنووسە</h1>
             <p className="text-xs text-slate-500">
-              کۆدی 6 ژمارەیی بۆ واتسئەپی{" "}
+              کۆدی 6 ژمارەیی بۆ تێلەگرامی{" "}
               <span dir="ltr" className="font-bold text-navy tabular-nums">{phone}</span>{" "}
               نێردرا (بۆ ماوەی 1 خولەک کار دەکات).
             </p>
@@ -881,7 +935,7 @@ export function WhatsAppAuthFlow({
 
       <p className="flex items-center justify-center gap-1.5 pt-1 text-center text-[11px] text-slate-400">
         <ShieldCheck className="size-3.5 text-brand" />
-        پارێزراوە بە پشتڕاستکردنەوەی دوو-قۆناغیی واتسئەپ (2FA)
+        پارێزراوە بە پشتڕاستکردنەوەی دوو-قۆناغیی تێلەگرام (2FA)
       </p>
     </div>
   );

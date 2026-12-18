@@ -4,7 +4,7 @@ import { generateOtpCode, hashSecretValue } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { otpCodes, users } from "@/lib/db/schema";
 import { normalizeIraqPhone, toLocalIraqPhone } from "@/lib/phone";
-import { sendWhatsAppOTP } from "@/lib/whatsapp";
+import { sendTelegramOTP } from "@/lib/telegram";
 
 const MAX_REQUESTS_WINDOW = 5;
 const WINDOW_MS = 10 * 60 * 1000;
@@ -62,16 +62,23 @@ export async function POST(request: Request) {
     isUsed: false,
   });
 
-  const sent = await sendWhatsAppOTP(phone, code);
+  const sent = await sendTelegramOTP(phone, code);
   if (!sent.ok) {
-    return NextResponse.json({ ok: false, message: sent.error ?? "نەتوانرا کۆد بنێردرێت بۆ واتسئەپ" }, { status: 502 });
+    return NextResponse.json(
+      {
+        ok: false,
+        needsTelegramStart: sent.needsTelegramStart,
+        telegramBotUrl: sent.telegramBotUrl,
+        message: sent.error ?? "نەتوانرا کۆد بنێردرێت بۆ تێلەگرام",
+      },
+      { status: sent.needsTelegramStart ? 428 : 502 },
+    );
   }
 
   return NextResponse.json({
     ok: true,
     phone,
-    message: sent.devMode
-      ? `دۆخی تاقیکردنەوە: کۆدەکە (${code})ـە`
-      : "کۆدی گۆڕینی وشەی نهێنی بۆ واتسئەپەکەت نێردرا (بۆ ماوەی 1 خولەک کار دەکات).",
+    channel: "telegram",
+    message: "کۆدی گۆڕینی وشەی نهێنی بۆ تێلەگرامەکەت نێردرا (بۆ ماوەی 1 خولەک کار دەکات).",
   });
 }
