@@ -229,14 +229,16 @@ export async function getCurrentUser(): Promise<SessionUser | null> {
 
 /**
  * Require a signed-in user (optionally with one of `roles`).
- * - Signed out  -> /auth?redirect_url=<returnTo>
- * - Blocked     -> /?blocked=1
- * - Wrong role  -> that user's own dashboard
+ * - Signed in via Clerk without profile -> /onboarding?redirect_url=<returnTo>
+ * - Signed out                          -> /login?redirect_url=<returnTo>
+ * - Blocked                             -> /?blocked=1
+ * - Wrong role                          -> that user's own dashboard
  */
 export async function requireUser(roles?: UserRole[], returnTo = "/dashboard"): Promise<SessionUser> {
-  const { user, blocked } = await getAuthState();
+  const { clerkId, user, blocked } = await getAuthState();
   if (blocked) redirect("/?blocked=1");
-  if (!user) redirect(`/auth?redirect_url=${encodeURIComponent(returnTo)}`);
+  if (!user && clerkId) redirect(`/onboarding?redirect_url=${encodeURIComponent(returnTo)}`);
+  if (!user) redirect(`/login?redirect_url=${encodeURIComponent(returnTo)}`);
   if (roles && !roles.includes(user.role)) redirect(dashboardPathFor(user.role));
   return user;
 }
