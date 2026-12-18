@@ -4,6 +4,7 @@ import { ClerkProvider } from "@clerk/nextjs";
 import { fontSirwan } from "@/public/fonts";
 import { DirectionProvider } from "@/components/ui/direction";
 import { Toaster } from "@/components/ui/sonner";
+import { BlockedGate } from "@/components/shared/blocked-gate";
 import { KurdishValidityProvider } from "@/components/shared/kurdish-validity";
 import { ScrollToTop } from "@/components/shared/scroll-to-top";
 import { ThemeProvider } from "@/components/shared/theme-provider";
@@ -70,6 +71,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <DirectionProvider dir="rtl">
               <Suspense fallback={null}>
                 <TopProgressBar />
+                <BlockedGate />
               </Suspense>
               <KurdishValidityProvider />
               {children}
