@@ -4,6 +4,7 @@ import { CheckCircle2, Loader2, Mail, Phone, Save, ShieldCheck, UserRound, Wrenc
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { AvatarUpload } from "@/components/shared/avatar-upload";
+import { UserAvatar } from "@/components/shared/user-avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -33,6 +34,7 @@ interface ProfileEditorProps {
 export function ProfileEditor({ user, technicianProfile }: ProfileEditorProps) {
   const { state, onSubmit, pending, errors } = useFormAction(updateMyProfileAction, initialState);
   const [city, setCity] = useState(technicianProfile?.city ?? CITIES[0]);
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(user.avatarUrl);
 
   useEffect(() => {
     if (!state.message) return;
@@ -41,179 +43,216 @@ export function ProfileEditor({ user, technicianProfile }: ProfileEditorProps) {
   }, [state]);
 
   return (
-    <div className="mx-auto grid w-full max-w-2xl gap-6">
-      {/* Header & Avatar Card */}
-      <div className="rounded-3xl border border-border/80 bg-white p-6 shadow-xs dark:border-white/12 dark:bg-zinc-950">
-        <div className="flex flex-col items-center gap-5 sm:flex-row sm:items-center">
-          <AvatarUpload name={user.fullName} value={user.avatarUrl} autoSaveSelf />
-          <div className="min-w-0 flex-1 text-center sm:text-start">
-            <h1 className="text-xl font-extrabold tracking-tight text-foreground">{user.fullName}</h1>
-            <p dir="ltr" className="mt-0.5 text-xs text-muted-foreground sm:text-end sm:w-fit">
-              {user.email}
-            </p>
-            <div className="mt-2.5 flex flex-wrap items-center justify-center gap-2 sm:justify-start">
-              <span className="inline-flex items-center gap-1 rounded-full bg-brand/12 px-3 py-1 text-xs font-bold text-brand dark:bg-brand/25 dark:text-[#7da0ff]">
-                <ShieldCheck className="size-3.5" />
+    <div className="mx-auto w-full max-w-2xl pb-10">
+      {/* Page Title */}
+      <div className="mb-5 px-1">
+        <h1 className="text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">پڕۆفایل و ڕێکخستنەکان</h1>
+        <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
+          وێنە، ناو و زانیارییەکانی هەژمارەکەت لێرەوە بەڕێوەببە.
+        </p>
+      </div>
+
+      {/* Single Clean Minimalist Card */}
+      <form
+        onSubmit={onSubmit}
+        noValidate
+        className="overflow-hidden rounded-3xl border border-border/80 bg-white shadow-xs dark:border-white/12 dark:bg-zinc-950"
+      >
+        {/* Identity & Avatar Section */}
+        <div className="flex flex-col items-center gap-4 border-b border-border/60 bg-muted/20 p-6 text-center sm:flex-row sm:text-start dark:bg-zinc-900/30">
+          <UserAvatar
+            name={user.fullName}
+            src={avatarUrl}
+            className="size-20 shrink-0 shadow-sm ring-2 ring-brand/20"
+            fallbackClassName="bg-brand text-xl font-bold text-white"
+          />
+
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
+              <h2 className="truncate text-lg font-bold text-foreground">{user.fullName}</h2>
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-brand/10 px-2.5 py-0.5 text-[11px] font-bold text-brand dark:bg-brand/20 dark:text-[#7da0ff]">
+                <ShieldCheck className="size-3" />
                 {ROLE_LABELS[user.role]}
               </span>
               {technicianProfile && (
                 <span
                   className={
                     technicianProfile.isVerified
-                      ? "inline-flex items-center gap-1 rounded-full bg-emerald-500/12 px-3 py-1 text-xs font-bold text-emerald-700 dark:text-emerald-300"
-                      : "inline-flex items-center gap-1 rounded-full bg-amber-500/12 px-3 py-1 text-xs font-bold text-amber-700 dark:text-amber-300"
+                      ? "inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-300"
+                      : "inline-flex shrink-0 items-center gap-1 rounded-full bg-amber-500/10 px-2.5 py-0.5 text-[11px] font-bold text-amber-700 dark:text-amber-300"
                   }
                 >
-                  <CheckCircle2 className="size-3.5" />
+                  <CheckCircle2 className="size-3" />
                   {technicianProfile.isVerified ? "پشتڕاستکراوە" : "چاوەڕێی پەسەندکردن"}
                 </span>
               )}
             </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Edit Form Card */}
-      <form
-        onSubmit={onSubmit}
-        noValidate
-        className="grid gap-5 rounded-3xl border border-border/80 bg-white p-6 shadow-xs dark:border-white/12 dark:bg-zinc-950"
-      >
-        <div className="flex items-center gap-2 border-b border-border/60 pb-3">
-          <UserRound className="size-4 text-brand" />
-          <h2 className="text-base font-bold text-foreground">زانیارییە کەسییەکان</h2>
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="grid gap-1.5">
-            <Label htmlFor="fullName" className="text-xs font-bold">ناوی تەواو</Label>
-            <Input
-              id="fullName"
-              name="fullName"
-              required
-              defaultValue={user.fullName}
-              placeholder="ناوی تەواوت بنووسە"
-              className="h-11 rounded-2xl"
-            />
-            {errors.fullName && <p className="text-xs font-medium text-rose-600">{errors.fullName}</p>}
-          </div>
-
-          <div className="grid gap-1.5">
-            <Label htmlFor="phone" className="text-xs font-bold">ژمارەی مۆبایل</Label>
-            <div className="relative">
-              <Phone className="pointer-events-none absolute inset-y-0 start-3.5 my-auto size-4 text-muted-foreground" />
-              <Input
-                id="phone"
-                name="phone"
-                type="tel"
-                inputMode="numeric"
-                dir="ltr"
-                required
-                defaultValue={user.phone}
-                placeholder="07XX XXX XXXX"
-                className="h-11 rounded-2xl ps-10 text-start tabular-nums"
+            <p dir="ltr" className="mt-1 truncate text-xs text-muted-foreground sm:w-fit">
+              {user.email}
+            </p>
+            <div className="mt-3 flex justify-center sm:justify-start">
+              <AvatarUpload
+                name={user.fullName}
+                value={avatarUrl}
+                onChange={setAvatarUrl}
+                autoSaveSelf
+                compact
               />
             </div>
-            {errors.phone && <p className="text-xs font-medium text-rose-600">{errors.phone}</p>}
           </div>
         </div>
 
-        <div className="grid gap-1.5">
-          <Label className="text-xs font-bold text-muted-foreground">ئیمەیڵ (ناگۆڕدرێت)</Label>
-          <div className="relative">
-            <Mail className="pointer-events-none absolute inset-y-0 start-3.5 my-auto size-4 text-muted-foreground" />
-            <Input
-              value={user.email}
-              disabled
-              dir="ltr"
-              className="h-11 rounded-2xl bg-muted/50 ps-10 text-start text-muted-foreground"
-            />
-          </div>
-        </div>
-
-        {technicianProfile && (
-          <>
-            <div className="mt-2 flex items-center gap-2 border-b border-border/60 pb-3">
-              <Wrench className="size-4 text-brand" />
-              <h2 className="text-base font-bold text-foreground">زانیارییەکانی تەکنیکار</h2>
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="grid gap-1.5">
-                <Label htmlFor="city" className="text-xs font-bold">شار</Label>
-                <Select name="city" value={city} onValueChange={setCity}>
-                  <SelectTrigger id="city" className="h-11 rounded-2xl">
-                    <SelectValue placeholder="شار هەڵبژێرە" />
-                  </SelectTrigger>
-                  <SelectContent position="popper">
-                    {CITIES.map((c) => (
-                      <SelectItem key={c} value={c}>
-                        {c}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div className="grid gap-1.5">
-                <Label htmlFor="serviceArea" className="text-xs font-bold">ناوچەی کارکردن</Label>
+        {/* Form Fields */}
+        <div className="grid gap-5 p-5 sm:p-6">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-1.5">
+              <Label htmlFor="fullName" className="text-xs font-semibold text-foreground/85">
+                ناوی تەواو
+              </Label>
+              <div className="relative">
+                <UserRound className="pointer-events-none absolute inset-y-0 start-3.5 my-auto size-4 text-muted-foreground/70" />
                 <Input
-                  id="serviceArea"
-                  name="serviceArea"
-                  defaultValue={technicianProfile.serviceArea}
-                  placeholder="بۆ نموونە: سەنتەری شار"
-                  className="h-11 rounded-2xl"
+                  id="fullName"
+                  name="fullName"
+                  required
+                  defaultValue={user.fullName}
+                  placeholder="ناوی تەواوت بنووسە"
+                  className="h-11 rounded-xl border-border/80 bg-transparent ps-10 text-sm focus:border-brand"
                 />
               </div>
-
-              <div className="grid gap-1.5">
-                <Label htmlFor="yearsOfExperience" className="text-xs font-bold">ساڵانی ئەزموون</Label>
-                <Input
-                  id="yearsOfExperience"
-                  name="yearsOfExperience"
-                  type="number"
-                  min={0}
-                  max={60}
-                  dir="ltr"
-                  defaultValue={technicianProfile.yearsOfExperience}
-                  className="h-11 rounded-2xl text-start tabular-nums"
-                />
-              </div>
-
-              <div className="grid gap-1.5">
-                <Label htmlFor="baseVisitFee" className="text-xs font-bold">کرێی پشکنین (د.ع)</Label>
-                <Input
-                  id="baseVisitFee"
-                  name="baseVisitFee"
-                  type="number"
-                  min={0}
-                  step={1000}
-                  dir="ltr"
-                  defaultValue={technicianProfile.baseVisitFee}
-                  className="h-11 rounded-2xl text-start tabular-nums"
-                />
-              </div>
+              {errors.fullName && <p className="text-xs font-medium text-rose-600">{errors.fullName}</p>}
             </div>
 
             <div className="grid gap-1.5">
-              <Label htmlFor="bio" className="text-xs font-bold">وەسف و ئەزموونی کار</Label>
-              <Textarea
-                id="bio"
-                name="bio"
-                rows={3}
-                defaultValue={technicianProfile.bio ?? ""}
-                placeholder="بە کورتی باسی شارەزایی و ئەزموونەکەت بکە..."
-                className="rounded-2xl"
+              <Label htmlFor="phone" className="text-xs font-semibold text-foreground/85">
+                ژمارەی مۆبایل
+              </Label>
+              <div className="relative">
+                <Phone className="pointer-events-none absolute inset-y-0 start-3.5 my-auto size-4 text-muted-foreground/70" />
+                <Input
+                  id="phone"
+                  name="phone"
+                  type="tel"
+                  inputMode="numeric"
+                  dir="ltr"
+                  required
+                  defaultValue={user.phone}
+                  placeholder="07XX XXX XXXX"
+                  className="h-11 rounded-xl border-border/80 bg-transparent ps-10 text-start text-sm tabular-nums focus:border-brand"
+                />
+              </div>
+              {errors.phone && <p className="text-xs font-medium text-rose-600">{errors.phone}</p>}
+            </div>
+          </div>
+
+          <div className="grid gap-1.5">
+            <Label className="text-xs font-semibold text-muted-foreground">ئیمەیڵ</Label>
+            <div className="relative">
+              <Mail className="pointer-events-none absolute inset-y-0 start-3.5 my-auto size-4 text-muted-foreground/60" />
+              <Input
+                value={user.email}
+                disabled
+                dir="ltr"
+                className="h-11 rounded-xl border-border/60 bg-muted/40 ps-10 text-start text-sm text-muted-foreground"
               />
             </div>
-          </>
-        )}
+          </div>
 
-        <div className="flex justify-end pt-2">
+          {technicianProfile && (
+            <div className="grid gap-4 border-t border-border/60 pt-5">
+              <div className="flex items-center gap-2 text-sm font-bold text-foreground">
+                <Wrench className="size-4 text-brand" />
+                زانیارییەکانی تەکنیکار
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid gap-1.5">
+                  <Label htmlFor="city" className="text-xs font-semibold text-foreground/85">
+                    شار
+                  </Label>
+                  <Select name="city" value={city} onValueChange={setCity}>
+                    <SelectTrigger id="city" className="h-11 rounded-xl border-border/80 bg-transparent">
+                      <SelectValue placeholder="شار هەڵبژێرە" />
+                    </SelectTrigger>
+                    <SelectContent position="popper">
+                      {CITIES.map((c) => (
+                        <SelectItem key={c} value={c}>
+                          {c}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="grid gap-1.5">
+                  <Label htmlFor="serviceArea" className="text-xs font-semibold text-foreground/85">
+                    ناوچەی کارکردن
+                  </Label>
+                  <Input
+                    id="serviceArea"
+                    name="serviceArea"
+                    defaultValue={technicianProfile.serviceArea}
+                    placeholder="بۆ نموونە: سەنتەری شار"
+                    className="h-11 rounded-xl border-border/80 bg-transparent text-sm focus:border-brand"
+                  />
+                </div>
+
+                <div className="grid gap-1.5">
+                  <Label htmlFor="yearsOfExperience" className="text-xs font-semibold text-foreground/85">
+                    ساڵانی ئەزموون
+                  </Label>
+                  <Input
+                    id="yearsOfExperience"
+                    name="yearsOfExperience"
+                    type="number"
+                    min={0}
+                    max={60}
+                    dir="ltr"
+                    defaultValue={technicianProfile.yearsOfExperience}
+                    className="h-11 rounded-xl border-border/80 bg-transparent text-start text-sm tabular-nums focus:border-brand"
+                  />
+                </div>
+
+                <div className="grid gap-1.5">
+                  <Label htmlFor="baseVisitFee" className="text-xs font-semibold text-foreground/85">
+                    کرێی پشکنین (د.ع)
+                  </Label>
+                  <Input
+                    id="baseVisitFee"
+                    name="baseVisitFee"
+                    type="number"
+                    min={0}
+                    step={1000}
+                    dir="ltr"
+                    defaultValue={technicianProfile.baseVisitFee}
+                    className="h-11 rounded-xl border-border/80 bg-transparent text-start text-sm tabular-nums focus:border-brand"
+                  />
+                </div>
+              </div>
+
+              <div className="grid gap-1.5">
+                <Label htmlFor="bio" className="text-xs font-semibold text-foreground/85">
+                  وەسف و ئەزموونی کار
+                </Label>
+                <Textarea
+                  id="bio"
+                  name="bio"
+                  rows={3}
+                  defaultValue={technicianProfile.bio ?? ""}
+                  placeholder="بە کورتی باسی شارەزایی و ئەزموونەکەت بکە..."
+                  className="rounded-xl border-border/80 bg-transparent text-sm focus:border-brand"
+                />
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Footer Action Bar */}
+        <div className="flex justify-end border-t border-border/60 bg-muted/20 px-5 py-4 sm:px-6 dark:bg-zinc-900/30">
           <Button
             type="submit"
             disabled={pending}
-            className="h-11 rounded-full bg-brand px-6 text-sm font-bold text-white shadow-sm shadow-brand/25 hover:bg-brand-600"
+            className="h-11 w-full rounded-xl bg-brand px-6 text-sm font-bold text-white shadow-xs transition-all hover:bg-brand-600 active:scale-[0.99] sm:w-auto"
           >
             {pending ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
             {pending ? "پاشەکەوتکردن..." : "پاشەکەوتکردنی گۆڕانکارییەکان"}
