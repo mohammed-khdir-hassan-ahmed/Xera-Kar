@@ -32,7 +32,7 @@ export function ScrollToTop() {
       onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
       aria-label="گەڕانەوە بۆ سەرەوەی پەڕە"
       className={cn(
-        "group fixed bottom-24 end-4 z-30 grid size-12 place-items-center rounded-full border border-border/80 bg-white/95 text-brand shadow-lg shadow-brand/15 backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:bg-brand hover:text-white active:scale-95 md:bottom-7 md:end-7 dark:border-white/15 dark:bg-zinc-950/95 dark:text-[#7da0ff] dark:shadow-black/70 dark:hover:bg-brand dark:hover:text-white",
+        "group fixed bottom-24 start-4 z-30 grid size-12 place-items-center rounded-full border border-border/80 bg-white/95 text-brand shadow-lg shadow-brand/15 backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:bg-brand hover:text-white active:scale-95 md:bottom-7 md:start-7 dark:border-white/15 dark:bg-zinc-950/95 dark:text-[#7da0ff] dark:shadow-black/70 dark:hover:bg-brand dark:hover:text-white",
         visible ? "pointer-events-auto translate-y-0 scale-100 opacity-100" : "pointer-events-none translate-y-4 scale-90 opacity-0",
       )}
     >
