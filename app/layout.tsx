@@ -5,6 +5,7 @@ import { fontSirwan } from "@/public/fonts";
 import { DirectionProvider } from "@/components/ui/direction";
 import { Toaster } from "@/components/ui/sonner";
 import { KurdishValidityProvider } from "@/components/shared/kurdish-validity";
+import { ScrollToTop } from "@/components/shared/scroll-to-top";
 import { ThemeProvider } from "@/components/shared/theme-provider";
 import { TopProgressBar } from "@/components/shared/top-progress-bar";
 import { kuLocalization } from "@/lib/clerk-localization";
@@ -72,6 +73,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               </Suspense>
               <KurdishValidityProvider />
               {children}
+              <ScrollToTop />
               <Toaster position="top-center" dir="rtl" richColors closeButton />
             </DirectionProvider>
           </ThemeProvider>
