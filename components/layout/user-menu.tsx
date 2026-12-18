@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useClerk } from "@clerk/nextjs";
-import { CalendarPlus, ChevronLeft, LayoutDashboard, LogOut, ShieldCheck } from "lucide-react";
+import { CalendarPlus, ChevronLeft, LayoutDashboard, LogOut, ShieldCheck, UserRound } from "lucide-react";
 import { toast } from "sonner";
 import {
   DropdownMenu,
@@ -89,6 +89,22 @@ export function UserMenu({ user }: { user: SessionUser }) {
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-semibold text-foreground">داشبۆرد</span>
                 <span className="block truncate text-[11px] text-muted-foreground">{dashboardSubtitle}</span>
+              </span>
+              <ChevronLeft className="size-4 shrink-0 text-muted-foreground/60 transition-transform group-hover:-translate-x-0.5" />
+            </Link>
+          </DropdownMenuItem>
+
+          <DropdownMenuItem
+            asChild
+            className="group flex cursor-pointer items-center gap-3 rounded-2xl px-2.5 py-2.5 focus:bg-muted/70 dark:focus:bg-zinc-900"
+          >
+            <Link href="/dashboard/profile">
+              <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-sky-500/12 text-sky-600 transition-colors group-hover:bg-sky-600 group-hover:text-white dark:bg-sky-500/20 dark:text-sky-300">
+                <UserRound className="size-4" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-semibold text-foreground">پڕۆفایلی من</span>
+                <span className="block truncate text-[11px] text-muted-foreground">گۆڕینی وێنە، ناو و زانیارییەکان</span>
               </span>
               <ChevronLeft className="size-4 shrink-0 text-muted-foreground/60 transition-transform group-hover:-translate-x-0.5" />
             </Link>
