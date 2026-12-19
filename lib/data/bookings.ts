@@ -15,7 +15,7 @@ const bookingWith = {
     with: { category: { columns: { slug: true, nameKu: true, iconName: true } } },
   },
   address: { columns: { label: true, city: true, districtOrNeighborhood: true, addressDetails: true } },
-  customer: { columns: { id: true, fullName: true, phone: true } },
+  customer: { columns: { id: true, fullName: true, phone: true, avatarUrl: true } },
   technician: {
     columns: { id: true },
     with: { user: { columns: { fullName: true, phone: true, avatarUrl: true } } },
@@ -99,6 +99,22 @@ export async function getOpenBookingsForTechnician(technicianId: string, city: s
     limit: 30,
   });
   return rows.map(toView);
+}
+
+export async function getPublicOpenJobs(filters?: { city?: string; urgency?: "NORMAL" | "EMERGENCY" }): Promise<BookingView[]> {
+  const rows = await db.query.bookings.findMany({
+    where: filters?.urgency
+      ? and(eq(bookings.status, "PENDING"), eq(bookings.urgencyLevel, filters.urgency))
+      : eq(bookings.status, "PENDING"),
+    with: bookingWith,
+    orderBy: [desc(bookings.createdAt)],
+    limit: 60,
+  });
+  const views = rows.map(toView);
+  if (filters?.city) {
+    return views.filter((v) => v.address.city === filters.city);
+  }
+  return views;
 }
 
 export async function getRecentBookings(limit = 20): Promise<BookingView[]> {

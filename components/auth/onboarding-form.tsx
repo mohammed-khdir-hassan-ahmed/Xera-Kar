@@ -155,18 +155,18 @@ export function OnboardingForm({ email, defaultName, defaultRole = "CUSTOMER", c
 
             <div className={cn("grid gap-4", role === "TECHNICIAN" && "@sm:grid-cols-2")}>
               <AuthField id="city" label="شار" error={errors.city} showLabel>
-                <Select name="city" value={city} onValueChange={setCity}>
-                  <SelectTrigger id="city" aria-invalid={errors.city ? true : undefined} className={selectClass}>
-                    <SelectValue placeholder="شارەکەت هەڵبژێرە" />
-                  </SelectTrigger>
-                  <SelectContent position="popper">
-                    {CITIES.map((c) => (
-                      <SelectItem key={c} value={c}>
-                        {c}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <AuthInput
+                  {...fieldA11y("city", errors.city)}
+                  list="kurdistan-cities-onboarding"
+                  value={city}
+                  onChange={(e) => setCity(e.target.value)}
+                  placeholder="شار هەڵبژێرە یان بینووسە..."
+                />
+                <datalist id="kurdistan-cities-onboarding">
+                  {CITIES.map((c) => (
+                    <option key={c} value={c} />
+                  ))}
+                </datalist>
               </AuthField>
               {role === "TECHNICIAN" && (
                 <AuthField id="categorySlug" label="پسپۆڕی" error={errors.categorySlug} showLabel>

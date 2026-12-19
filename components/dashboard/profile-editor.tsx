@@ -170,18 +170,20 @@ export function ProfileEditor({ user, technicianProfile }: ProfileEditorProps) {
                   <Label htmlFor="city" className="text-xs font-semibold text-foreground/85">
                     شار
                   </Label>
-                  <Select name="city" value={city} onValueChange={setCity}>
-                    <SelectTrigger id="city" className="h-11 rounded-xl border-border/80 bg-transparent">
-                      <SelectValue placeholder="شار هەڵبژێرە" />
-                    </SelectTrigger>
-                    <SelectContent position="popper">
-                      {CITIES.map((c) => (
-                        <SelectItem key={c} value={c}>
-                          {c}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <Input
+                    id="city"
+                    name="city"
+                    list="kurdistan-cities-profile"
+                    value={city}
+                    onChange={(e) => setCity(e.target.value)}
+                    placeholder="شار هەڵبژێرە یان بینووسە..."
+                    className="h-11 rounded-xl border-border/80 bg-transparent text-sm focus:border-brand"
+                  />
+                  <datalist id="kurdistan-cities-profile">
+                    {CITIES.map((c) => (
+                      <option key={c} value={c} />
+                    ))}
+                  </datalist>
                 </div>
 
                 <div className="grid gap-1.5">

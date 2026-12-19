@@ -18,7 +18,7 @@ const baseProfileSchema = z.object({
     .trim()
     .refine((v) => Boolean(normalizeIraqPhone(v)), "تکایە ژمارە مۆبایلێکی دروستی عێراقی بنووسە (بۆ نموونە: 0770... یان +964770...)")
     .transform((v) => toLocalIraqPhone(v)),
-  city: z.enum(CITIES).optional(),
+  city: z.string().trim().min(2, "شار هەڵبژێرە یان بینووسە").max(80, "ناوی شار زۆر درێژە").optional(),
   serviceArea: z.string().trim().max(120).optional(),
   bio: z.string().trim().max(500).optional(),
   yearsOfExperience: z.coerce.number().int().min(0).max(60).optional(),

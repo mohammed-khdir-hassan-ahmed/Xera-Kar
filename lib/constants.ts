@@ -23,8 +23,34 @@ export function dashboardPathFor(role: UserRole) {
   return "/dashboard/customer";
 }
 
-/** Cities offered in sign-up and address forms. */
-export const CITIES = ["هەولێر", "سلێمانی", "دهۆک", "کەرکووک", "هەڵەبجە", "زاخۆ"] as const;
+/** Cities offered in sign-up, profile, and address forms (users can also type custom cities). */
+export const CITIES = [
+  "سلێمانی",
+  "هەولێر",
+  "دهۆک",
+  "هەڵەبجە",
+  "کەرکووک",
+  "زاخۆ",
+  "سۆران",
+  "کۆیە",
+  "ڕانیە",
+  "قەڵادزێ",
+  "چەمچەماڵ",
+  "کەلار",
+  "کفری",
+  "دەربەندیخان",
+  "دۆکان",
+  "پێنجوێن",
+  "شارباژێڕ",
+  "شەقڵاوە",
+  "ئاکرێ",
+  "ئامێدی",
+  "بەردەڕەش",
+  "سێمێل",
+  "مەخموور",
+  "خانەقین",
+  "دوزخورماتوو",
+] as const;
 
 export const CURRENCY_LABELS: Record<Currency, string> = {
   IQD: "د.ع",

@@ -96,7 +96,7 @@ export interface BookingView {
   cancellationReason: string | null;
   service: { id: string; titleKu: string; category: CategoryRef };
   address: { label: string; city: string; districtOrNeighborhood: string; addressDetails: string };
-  customer: { id: string; fullName: string; phone: string };
+  customer: { id: string; fullName: string; phone: string; avatarUrl: string | null };
   technician: { id: string; fullName: string; phone: string; avatarUrl: string | null } | null;
   review: { rating: number; comment: string | null } | null;
 }

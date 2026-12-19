@@ -1,7 +1,7 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
-import { and, eq, isNull, sql, type SQL } from "drizzle-orm";
+import { and, eq, isNull, or, sql, type SQL } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import { refresh, updateTag } from "next/cache";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -126,49 +126,21 @@ export async function createBookingAction(_prev: BookingState, formData: FormDat
   if (technician) {
     notifyTechUserIds = [technician.userId];
   } else {
-    const availableTechs = await db
+    // Notify ALL verified active technicians whenever a new open job is posted
+    const allVerifiedTechs = await db
       .select({ userId: technicianProfiles.userId })
       .from(technicianProfiles)
-      .innerJoin(technicianServices, eq(technicianServices.technicianId, technicianProfiles.id))
       .innerJoin(users, eq(users.id, technicianProfiles.userId))
-      .where(
-        and(
-          eq(technicianServices.serviceId, service.id),
-          eq(technicianProfiles.city, city),
-          eq(technicianProfiles.isVerified, true),
-          eq(technicianProfiles.isAvailable, true),
-          eq(users.isActive, true),
-        ),
-      )
-      .limit(25);
-
-    if (availableTechs.length > 0) {
-      notifyTechUserIds = availableTechs.map((r) => r.userId);
-    } else {
-      // Fallback: notify verified technicians in that city even if marked busy, so no request is missed.
-      const anyCityTechs = await db
-        .select({ userId: technicianProfiles.userId })
-        .from(technicianProfiles)
-        .innerJoin(technicianServices, eq(technicianServices.technicianId, technicianProfiles.id))
-        .innerJoin(users, eq(users.id, technicianProfiles.userId))
-        .where(
-          and(
-            eq(technicianServices.serviceId, service.id),
-            eq(technicianProfiles.city, city),
-            eq(technicianProfiles.isVerified, true),
-            eq(users.isActive, true),
-          ),
-        )
-        .limit(25);
-      notifyTechUserIds = anyCityTechs.map((r) => r.userId);
-    }
+      .where(and(eq(technicianProfiles.isVerified, true), eq(users.isActive, true)))
+      .limit(200);
+    notifyTechUserIds = allVerifiedTechs.map((r) => r.userId);
   }
 
-  // Also notify Super Admins about new incoming bookings so they can monitor & dispatch.
+  // Also notify Admins & Super Admins about new incoming bookings so they can monitor & dispatch.
   const adminRows = await db
     .select({ id: users.id })
     .from(users)
-    .where(and(eq(users.role, "ADMIN"), eq(users.isActive, true)));
+    .where(and(or(eq(users.role, "ADMIN"), eq(users.role, "SUPER_ADMIN")), eq(users.isActive, true)));
 
   const bookingId = randomUUID();
   queries.push(

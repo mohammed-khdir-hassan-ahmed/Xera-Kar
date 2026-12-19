@@ -31,7 +31,7 @@ const onboardingSchema = z
       .trim()
       .refine((v) => Boolean(normalizeIraqPhone(v)), "تکایە ژمارە مۆبایلێکی دروستی عێراقی بنووسە (بۆ نموونە: 0770... یان +964770...)")
       .transform((v) => toLocalIraqPhone(v)),
-    city: z.enum(CITIES, "شار هەڵبژێرە"),
+    city: z.string().trim().min(2, "شار هەڵبژێرە یان بینووسە").max(80, "ناوی شار زۆر درێژە"),
     categorySlug: z.string().optional(),
     next: z.string().optional(),
   })
