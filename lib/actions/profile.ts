@@ -7,7 +7,7 @@ import { requireUser } from "@/lib/auth/session";
 import { CACHE_TAGS, CITIES } from "@/lib/constants";
 import { db } from "@/lib/db";
 import { technicianProfiles, users } from "@/lib/db/schema";
-import { normalizeIraqPhone } from "@/lib/phone";
+import { normalizeIraqPhone, toLocalIraqPhone } from "@/lib/phone";
 import type { ActionState } from "@/lib/types";
 import { parseFormData } from "@/lib/validations";
 
@@ -16,7 +16,8 @@ const baseProfileSchema = z.object({
   phone: z
     .string()
     .trim()
-    .regex(/^07\d{9}$/, "ژمارەی مۆبایل دەبێت 11 ژمارە بێت و بە 07 دەست پێبکات"),
+    .refine((v) => Boolean(normalizeIraqPhone(v)), "تکایە ژمارە مۆبایلێکی دروستی عێراقی بنووسە (بۆ نموونە: 0770... یان +964770...)")
+    .transform((v) => toLocalIraqPhone(v)),
   city: z.enum(CITIES).optional(),
   serviceArea: z.string().trim().max(120).optional(),
   bio: z.string().trim().max(500).optional(),

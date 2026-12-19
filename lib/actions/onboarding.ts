@@ -10,7 +10,7 @@ import { z } from "zod";
 import { getAuthState, isSuperAdminPhone, safeNextPath } from "@/lib/auth/session";
 import { CACHE_TAGS, CITIES, dashboardPathFor } from "@/lib/constants";
 import { db } from "@/lib/db";
-import { normalizeIraqPhone } from "@/lib/phone";
+import { normalizeIraqPhone, toLocalIraqPhone } from "@/lib/phone";
 import {
   notifications,
   serviceCategories,
@@ -29,7 +29,8 @@ const onboardingSchema = z
     phone: z
       .string()
       .trim()
-      .regex(/^07\d{9}$/, "ژمارەی مۆبایل دەبێت 11 ژمارە بێت و بە 07 دەست پێبکات"),
+      .refine((v) => Boolean(normalizeIraqPhone(v)), "تکایە ژمارە مۆبایلێکی دروستی عێراقی بنووسە (بۆ نموونە: 0770... یان +964770...)")
+      .transform((v) => toLocalIraqPhone(v)),
     city: z.enum(CITIES, "شار هەڵبژێرە"),
     categorySlug: z.string().optional(),
     next: z.string().optional(),

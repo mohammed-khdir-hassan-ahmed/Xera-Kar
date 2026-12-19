@@ -1,16 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, Clock, ShieldCheck } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Logo } from "@/components/shared/logo";
 import { APP_NAME } from "@/lib/constants";
 
 const PANEL_BG = "bg-gradient-to-b from-[#f4f7fc] via-[#eef3fb] to-[#e6eefb]";
 
-const HIGHLIGHTS = [
-  { icon: BadgeCheck, label: "وەستای پشتڕاستکراو" },
-  { icon: ShieldCheck, label: "نرخی ڕوون" },
-  { icon: Clock, label: "گەیشتنی خێرا" },
-];
+const HIGHLIGHTS = ["وەستای پشتڕاستکراو", "نرخی ڕوون", "گەیشتنی خێرا"];
 
 export default function AuthLayout({ children }: LayoutProps<"/">) {
   return (
@@ -60,23 +56,22 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
               />
             </div>
 
-            <div className="mt-8 max-w-md space-y-2.5">
-              <h2 className="text-2xl leading-snug font-extrabold tracking-tight text-navy xl:text-3xl">
+            <div className="mt-8 max-w-md space-y-2">
+              <h2 className="text-2xl leading-snug font-bold tracking-tight text-navy">
                 خزمەتگوزاریی ماڵ، خێرا و متمانەپێکراو
               </h2>
               <p className="text-sm leading-relaxed text-slate-500">
-                باشترین کارەباچی، بۆریچی و تەکنیکارەکانی کوردستان لە یەک کلیکدا.
+                باشترین کارەباچی، بۆریچی و تەکنیکارەکانی کوردستان لە یەک شوێندا.
               </p>
             </div>
 
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
-              {HIGHLIGHTS.map((item) => (
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+              {HIGHLIGHTS.map((label) => (
                 <span
-                  key={item.label}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-white/85 px-3.5 py-2 text-xs font-bold text-navy shadow-xs ring-1 ring-brand/10 backdrop-blur-sm"
+                  key={label}
+                  className="rounded-full border border-white/80 bg-white/50 px-4 py-1.5 text-xs font-semibold text-navy/85 shadow-2xs backdrop-blur-md"
                 >
-                  <item.icon className="size-3.5 text-brand" />
-                  {item.label}
+                  {label}
                 </span>
               ))}
             </div>
