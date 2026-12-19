@@ -1,16 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { eq } from "drizzle-orm";
 import { Briefcase, CheckCircle2, Clock, Home, ShieldCheck, Star, Wallet } from "lucide-react";
 import { AvailabilityToggle } from "@/components/dashboard/availability-toggle";
 import { DashboardSkeleton } from "@/components/dashboard/dashboard-skeleton";
 import { DashboardWelcome } from "@/components/dashboard/dashboard-welcome";
 import { RequestBoard } from "@/components/dashboard/request-board";
 import { AvatarUpload } from "@/components/shared/avatar-upload";
+import { CategoryIcon } from "@/components/shared/category-icon";
 import { Rating } from "@/components/shared/rating";
 import { requireUser } from "@/lib/auth/session";
 import { getBookingsForTechnician, getOpenBookingsForTechnician } from "@/lib/data/bookings";
 import { getTechnicianProfileForUser } from "@/lib/data/technicians";
+import { db } from "@/lib/db";
+import { serviceCategories, services, technicianServices } from "@/lib/db/schema";
 import { formatPrice } from "@/lib/format";
 
 export const metadata: Metadata = {
@@ -77,10 +81,24 @@ async function TechnicianDashboard() {
     );
   }
 
-  const [bookings, openBookings] = await Promise.all([
+  const [bookings, openBookings, techServiceRows] = await Promise.all([
     getBookingsForTechnician(profile.id),
     profile.isVerified ? getOpenBookingsForTechnician(profile.id, profile.city) : Promise.resolve([]),
+    db
+      .select({
+        serviceTitle: services.titleKu,
+        categoryName: serviceCategories.nameKu,
+        categoryIcon: serviceCategories.iconName,
+      })
+      .from(technicianServices)
+      .innerJoin(services, eq(services.id, technicianServices.serviceId))
+      .innerJoin(serviceCategories, eq(serviceCategories.id, services.categoryId))
+      .where(eq(technicianServices.technicianId, profile.id)),
   ]);
+
+  const uniqueCategories = Array.from(
+    new Map(techServiceRows.map((r) => [r.categoryName, { name: r.categoryName, icon: r.categoryIcon }])).values(),
+  );
 
   const completedCount = bookings.filter((b) => b.status === "COMPLETED").length;
   const activeCount = bookings.filter((b) =>
@@ -104,7 +122,22 @@ async function TechnicianDashboard() {
             <AvailabilityToggle initial={profile.isAvailable} disabled={!profile.isVerified} />
           </>
         }
-      />
+      >
+        {uniqueCategories.length > 0 && (
+          <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border/60 pt-4">
+            <span className="text-xs font-semibold text-muted-foreground">پسپۆڕییەکانت:</span>
+            {uniqueCategories.map((cat) => (
+              <span
+                key={cat.name}
+                className="inline-flex items-center gap-1.5 rounded-full bg-brand/10 px-3 py-1 text-xs font-bold text-brand dark:bg-brand/20 dark:text-[#7da0ff]"
+              >
+                <CategoryIcon name={cat.icon} className="size-3.5" />
+                {cat.name}
+              </span>
+            ))}
+          </div>
+        )}
+      </DashboardWelcome>
 
       {/* Technician KPI Stats */}
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
