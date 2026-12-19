@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { Clock, Home, ShieldCheck } from "lucide-react";
+import { Briefcase, CheckCircle2, Clock, Home, ShieldCheck, Star, Wallet } from "lucide-react";
 import { AvailabilityToggle } from "@/components/dashboard/availability-toggle";
 import { DashboardSkeleton } from "@/components/dashboard/dashboard-skeleton";
 import { DashboardWelcome } from "@/components/dashboard/dashboard-welcome";
@@ -11,6 +11,7 @@ import { Rating } from "@/components/shared/rating";
 import { requireUser } from "@/lib/auth/session";
 import { getBookingsForTechnician, getOpenBookingsForTechnician } from "@/lib/data/bookings";
 import { getTechnicianProfileForUser } from "@/lib/data/technicians";
+import { formatPrice } from "@/lib/format";
 
 export const metadata: Metadata = {
   title: "داشبۆردی تەکنیکار",
@@ -81,8 +82,16 @@ async function TechnicianDashboard() {
     profile.isVerified ? getOpenBookingsForTechnician(profile.id, profile.city) : Promise.resolve([]),
   ]);
 
+  const completedCount = bookings.filter((b) => b.status === "COMPLETED").length;
+  const activeCount = bookings.filter((b) =>
+    b.status === "ACCEPTED" || b.status === "ON_THE_WAY" || b.status === "IN_PROGRESS",
+  ).length;
+  const totalEarnings = bookings
+    .filter((b) => b.status === "COMPLETED")
+    .reduce((sum, b) => sum + (b.finalPrice ?? b.quotedPrice ?? 0), 0);
+
   return (
-    <div className="grid gap-8">
+    <div className="grid gap-6">
       <DashboardWelcome
         user={user}
         subtitle="داواکارییە نوێیەکان قبوڵ بکە و دۆخی کارەکانت نوێ بکەرەوە."
@@ -96,6 +105,55 @@ async function TechnicianDashboard() {
           </>
         }
       />
+
+      {/* Technician KPI Stats */}
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <div className="rounded-3xl border border-border/80 bg-white p-4 shadow-xs dark:border-white/10 dark:bg-zinc-950">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-muted-foreground">کارە چالاکەکان</span>
+            <span className="grid size-8 place-items-center rounded-xl bg-brand/10 text-brand">
+              <Briefcase className="size-4" />
+            </span>
+          </div>
+          <p className="mt-2.5 text-2xl font-extrabold text-foreground tabular-nums">{activeCount}</p>
+        </div>
+
+        <div className="rounded-3xl border border-border/80 bg-white p-4 shadow-xs dark:border-white/10 dark:bg-zinc-950">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-muted-foreground">کارە تەواوبووەکان</span>
+            <span className="grid size-8 place-items-center rounded-xl bg-emerald-500/12 text-emerald-600">
+              <CheckCircle2 className="size-4" />
+            </span>
+          </div>
+          <p className="mt-2.5 text-2xl font-extrabold text-foreground tabular-nums">{completedCount}</p>
+        </div>
+
+        <div className="rounded-3xl border border-border/80 bg-white p-4 shadow-xs dark:border-white/10 dark:bg-zinc-950">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-muted-foreground">کۆی داهات</span>
+            <span className="grid size-8 place-items-center rounded-xl bg-sky-500/12 text-sky-600">
+              <Wallet className="size-4" />
+            </span>
+          </div>
+          <p className="mt-2.5 text-xl font-extrabold text-foreground tabular-nums">
+            {formatPrice(totalEarnings, "IQD")}
+          </p>
+        </div>
+
+        <div className="rounded-3xl border border-border/80 bg-white p-4 shadow-xs dark:border-white/10 dark:bg-zinc-950">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-muted-foreground">هەڵسەنگاندن</span>
+            <span className="grid size-8 place-items-center rounded-xl bg-amber-500/12 text-amber-500">
+              <Star className="size-4" />
+            </span>
+          </div>
+          <p className="mt-2.5 text-2xl font-extrabold text-foreground tabular-nums">
+            {profile.averageRating.toFixed(1)}
+            <span className="ms-1 text-xs font-semibold text-muted-foreground">({profile.totalReviews})</span>
+          </p>
+        </div>
+      </div>
+
       <RequestBoard bookings={bookings} openBookings={openBookings} perspective="technician" />
     </div>
   );

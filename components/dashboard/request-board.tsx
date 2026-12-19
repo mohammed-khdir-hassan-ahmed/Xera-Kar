@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleCheckBig, Clock, Hammer, Inbox, ListChecks, Radar, Search, Wallet, X } from "lucide-react";
+import { CircleCheckBig, Clock, Hammer, Inbox, ListChecks, MessageCircle, Phone, Radar, Search, Wallet, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useMemo, useState } from "react";
 import { Input } from "@/components/ui/input";
@@ -143,7 +143,32 @@ export function RequestBoard({ bookings, perspective, openBookings = [] }: Reque
                   className="h-full"
                   actions={
                     isTechnician ? (
-                      <TechnicianRequestActions booking={booking} mode={tab === "open" ? "open" : "assigned"} />
+                      <div className="flex flex-wrap items-center gap-2">
+                        <TechnicianRequestActions booking={booking} mode={tab === "open" ? "open" : "assigned"} />
+                        {(booking.status === "ACCEPTED" ||
+                          booking.status === "ON_THE_WAY" ||
+                          booking.status === "IN_PROGRESS") &&
+                          booking.customer.phone && (
+                            <>
+                              <a
+                                href={`tel:${booking.customer.phone}`}
+                                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border/80 bg-white px-3.5 text-xs font-bold text-foreground transition-colors hover:border-brand/50 hover:text-brand dark:border-white/12 dark:bg-zinc-900"
+                              >
+                                <Phone className="size-3.5 text-brand" />
+                                پەیوەندی
+                              </a>
+                              <a
+                                href={`https://wa.me/${booking.customer.phone.replace(/^0/, "964").replace(/\D/g, "")}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 text-xs font-bold text-emerald-700 transition-colors hover:bg-emerald-500/20 dark:text-emerald-300"
+                              >
+                                <MessageCircle className="size-3.5" />
+                                واتسئەپ
+                              </a>
+                            </>
+                          )}
+                      </div>
                     ) : (
                       <CustomerRequestActions booking={booking} />
                     )

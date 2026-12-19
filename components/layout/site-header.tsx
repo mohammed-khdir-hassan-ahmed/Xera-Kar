@@ -1,9 +1,8 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { HeaderAuth } from "@/components/layout/header-auth";
+import { HeaderNavServer } from "@/components/layout/header-nav-server";
 import { MobileNavServer } from "@/components/layout/mobile-nav-server";
-import { MAIN_NAV } from "@/components/layout/nav-config";
-import { NavLinks } from "@/components/layout/nav-links";
 import { LogoMark } from "@/components/shared/logo";
 import { ModeToggle } from "@/components/shared/mode-toggle";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -36,13 +35,7 @@ export function SiteHeader() {
         {/* Center: frosted pill capsule navigation */}
         <div className="hidden md:flex">
           <Suspense fallback={<Skeleton className="h-11 w-80 rounded-full" />}>
-            <NavLinks
-              pill
-              items={MAIN_NAV}
-              className="flex items-center gap-1 rounded-full border border-border/80 bg-white/90 p-1.5 shadow-sm shadow-black/5 backdrop-blur-xl dark:border-white/12 dark:bg-zinc-950/90 dark:shadow-black/50"
-              linkClassName="rounded-full px-5 py-2 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground"
-              activeClassName="text-white hover:text-white"
-            />
+            <HeaderNavServer />
           </Suspense>
         </div>
 

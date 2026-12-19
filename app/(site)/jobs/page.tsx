@@ -6,6 +6,7 @@ import { JobsFilters } from "@/components/jobs/jobs-filters";
 import { CategoryIcon } from "@/components/shared/category-icon";
 import { UserAvatar } from "@/components/shared/user-avatar";
 import { Skeleton } from "@/components/ui/skeleton";
+import { getCurrentUser } from "@/lib/auth/session";
 import { URGENCY_META } from "@/lib/constants";
 import { getPublicOpenJobs } from "@/lib/data/bookings";
 import { formatDateTime, formatPrice } from "@/lib/format";
@@ -34,19 +35,29 @@ export default function JobsPage({ searchParams }: PageProps<"/jobs">) {
           </p>
         </div>
 
-        <Link
-          href="/book"
-          className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-brand px-6 text-sm font-bold text-white shadow-sm shadow-brand/25 transition-all hover:bg-brand-600"
-        >
-          <PlusCircle className="size-4" />
-          دانانی کارێکی نوێ
-        </Link>
+        <Suspense fallback={null}>
+          <PostJobButton />
+        </Suspense>
       </div>
 
       <Suspense fallback={<JobsSkeleton />}>
         <JobsFeed searchParams={searchParams} />
       </Suspense>
     </div>
+  );
+}
+
+async function PostJobButton() {
+  const user = await getCurrentUser();
+  if (user?.role === "TECHNICIAN") return null;
+  return (
+    <Link
+      href="/book"
+      className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-brand px-6 text-sm font-bold text-white shadow-sm shadow-brand/25 transition-all hover:bg-brand-600"
+    >
+      <PlusCircle className="size-4" />
+      دانانی کارێکی نوێ
+    </Link>
   );
 }
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertCircle, ClipboardList, HardHat, LayoutGrid, Megaphone, MessageSquareHeart, Users, Wrench } from "lucide-react";
+import { AlertCircle, BarChart3, ClipboardList, HardHat, LayoutGrid, Megaphone, MessageSquareHeart, Users, Wrench } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -8,6 +8,7 @@ import { BannersManager } from "@/components/dashboard/admin/banners-manager";
 import { BookingsManager } from "@/components/dashboard/admin/bookings-manager";
 import { CategoriesManager } from "@/components/dashboard/admin/categories-manager";
 import { FeedbacksManager } from "@/components/dashboard/admin/feedbacks-manager";
+import { ReportsManager } from "@/components/dashboard/admin/reports-manager";
 import { ServicesManager } from "@/components/dashboard/admin/services-manager";
 import { TechniciansManager } from "@/components/dashboard/admin/technicians-manager";
 import { UsersManager } from "@/components/dashboard/admin/users-manager";
@@ -17,7 +18,7 @@ import type { SiteFeedbackView } from "@/lib/data/feedbacks";
 import type { BookingStatus, BookingView } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-type AdminTab = "banners" | "categories" | "services" | "technicians" | "bookings" | "feedbacks" | "users";
+type AdminTab = "banners" | "categories" | "services" | "technicians" | "bookings" | "reports" | "feedbacks" | "users";
 
 interface AdminPanelProps {
   currentAdminId: string;
@@ -60,6 +61,7 @@ export function AdminPanel({
     { value: "services", label: "خزمەتگوزاری و نرخ", icon: Wrench, count: services.length },
     { value: "technicians", label: "وەستاکان", icon: HardHat, count: technicians.length, alertCount: unverifiedTechs },
     { value: "bookings", label: "داواکارییەکان", icon: ClipboardList, count: bookings.length, alertCount: pendingBookings },
+    { value: "reports", label: "ڕاپۆرت و داهات", icon: BarChart3, count: technicians.length },
     { value: "feedbacks", label: "فیدباکەکان", icon: MessageSquareHeart, count: feedbacks.length, alertCount: pendingFeedbacks },
     { value: "users", label: "بەکارهێنەران", icon: Users, count: users.length },
   ];
@@ -146,6 +148,10 @@ export function AdminPanel({
 
         <TabsContent value="bookings" className="mt-0 min-w-0">
           <BookingsManager bookings={bookings} bookingCounts={bookingCounts} technicians={technicians} />
+        </TabsContent>
+
+        <TabsContent value="reports" className="mt-0 min-w-0">
+          <ReportsManager technicians={technicians} bookings={bookings} />
         </TabsContent>
 
         <TabsContent value="feedbacks" className="mt-0 min-w-0">
