@@ -1,20 +1,15 @@
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
-import { CategoryIcon } from "@/components/shared/category-icon";
+import { ArrowLeft, Clock, Headphones, MapPin, ShieldCheck } from "lucide-react";
+import { CategoriesGrid } from "@/components/home/categories-grid";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getCategories } from "@/lib/data/catalog";
 
-const CATEGORY_IMAGES: Record<string, string> = {
-  electrical: "/categories/electrical.jpg",
-  plumbing: "/categories/plumbing.jpg",
-  it: "/categories/it.jpg",
-  repair: "/categories/repair.jpg",
-  "ac-cooling": "/categories/ac-cooling.jpg",
-  carpentry: "/categories/carpentry.jpg",
-  painting: "/categories/painting.jpg",
-  cleaning: "/categories/cleaning.jpg",
-  appliances: "/categories/appliances.jpg",
-};
+const TRUST_STRIP = [
+  { icon: ShieldCheck, label: "وەستای پشتڕاستکراو" },
+  { icon: Clock, label: "گەیشتنی 15 خولەک" },
+  { icon: MapPin, label: "هەموو شارەکانی کوردستان" },
+  { icon: Headphones, label: "پشتگیری 24/7" },
+];
 
 export async function CategoriesSection() {
   const categories = await getCategories();
@@ -35,38 +30,18 @@ export async function CategoriesSection() {
           </Link>
         </div>
 
-        {/* 3D Visual Category Cards — Clean Grid for BOTH Mobile & Desktop */}
-        <div className="mt-4 grid grid-cols-2 gap-3 sm:mt-6 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
-          {categories.map((category) => {
-            const imgSrc = category.imageUrl || CATEGORY_IMAGES[category.slug];
-            return (
-              <Link
-                key={category.id}
-                href={`/technicians?category=${category.slug}`}
-                className="group flex flex-col items-center gap-3 rounded-3xl border border-border/70 bg-muted/35 p-4 text-center transition-all duration-300 hover:-translate-y-1 hover:border-brand/40 hover:bg-white hover:shadow-xl hover:shadow-brand/6 active:scale-[0.98] dark:border-white/10 dark:bg-zinc-950 dark:hover:bg-zinc-900"
-              >
-                <div className="grid aspect-square w-full max-w-[120px] place-items-center overflow-hidden rounded-2xl bg-white p-2.5 shadow-2xs ring-1 ring-black/5 transition-transform duration-300 group-hover:scale-105">
-                  {imgSrc ? (
-                    <img
-                      src={imgSrc}
-                      alt={category.nameKu}
-                      loading="lazy"
-                      className="size-full object-contain"
-                    />
-                  ) : (
-                    <CategoryIcon name={category.iconName} className="size-10 text-brand" />
-                  )}
-                </div>
+        <CategoriesGrid categories={categories} />
 
-                <div className="space-y-0.5">
-                  <h3 className="text-sm font-bold text-foreground sm:text-base">{category.nameKu}</h3>
-                  <p className="text-[11px] font-medium text-muted-foreground tabular-nums">
-                    {category.technicianCount} وەستای بەردەست
-                  </p>
-                </div>
-              </Link>
-            );
-          })}
+        {/* Compact 4-Icon Trust Strip — placed directly under Popular Services */}
+        <div className="mt-6 grid grid-cols-4 gap-2 rounded-3xl border border-border/70 bg-white p-3 shadow-2xs sm:mt-8 sm:gap-4 sm:p-4 dark:border-white/10 dark:bg-zinc-950">
+          {TRUST_STRIP.map(({ icon: Icon, label }) => (
+            <div key={label} className="flex flex-col items-center gap-1.5 text-center sm:flex-row sm:justify-center sm:gap-2.5">
+              <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-brand/10 text-brand sm:size-10 sm:rounded-2xl dark:bg-brand/20 dark:text-[#7da0ff]">
+                <Icon className="size-4 sm:size-5" />
+              </span>
+              <span className="text-[10px] leading-tight font-semibold text-foreground sm:text-xs">{label}</span>
+            </div>
+          ))}
         </div>
       </div>
     </section>
@@ -76,8 +51,8 @@ export async function CategoriesSection() {
 export function CategoriesSectionSkeleton() {
   return (
     <section className="py-6 sm:py-10 lg:py-12">
-      <div className="container mx-auto grid max-w-5xl grid-cols-2 gap-3 px-4 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
-        {Array.from({ length: 4 }, (_, i) => (
+      <div className="container mx-auto grid max-w-6xl grid-cols-2 gap-3 px-4 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+        {Array.from({ length: 6 }, (_, i) => (
           <Skeleton key={i} className="h-48 rounded-3xl" />
         ))}
       </div>
