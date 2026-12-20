@@ -19,6 +19,7 @@ export async function getCategories(): Promise<CategoryView[]> {
       slug: serviceCategories.slug,
       nameKu: serviceCategories.nameKu,
       iconName: serviceCategories.iconName,
+      imageUrl: serviceCategories.imageUrl,
       descriptionKu: serviceCategories.descriptionKu,
       technicianCount: sql<number>`count(distinct ${technicianProfiles.id}) filter (where ${technicianProfiles.isVerified})`.mapWith(Number),
     })

@@ -39,6 +39,12 @@ function invalidateAll() {
   refresh();
 }
 
+async function requireSuperAdmin(): Promise<SessionUser | null> {
+  const user = await getCurrentUser();
+  if (!user || user.role !== "SUPER_ADMIN") return null;
+  return user;
+}
+
 /* ------------------------------------------------------------------ */
 /* 1. Service Categories (Specialties)                                 */
 /* ------------------------------------------------------------------ */
@@ -51,6 +57,14 @@ const categorySchema = z.object({
     .toLowerCase()
     .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "کۆد (slug) دەبێت پیتی ئینگلیزیی بچووک و ژمارە بێت (بۆ نموونە: ac-repair)"),
   iconName: z.string().trim().min(1).max(50).default("Wrench"),
+  imageUrl: z
+    .string()
+    .trim()
+    .max(600)
+    .refine((v) => !v || v.startsWith("/") || v.startsWith("https://") || v.startsWith("http://"), {
+      message: "بەستەری وێنە نادروستە",
+    })
+    .optional(),
   descriptionKu: z.string().trim().max(400).optional(),
   sortOrder: z.number().int().min(0).max(999).default(0),
   isActive: z.boolean().default(true),
@@ -60,11 +74,12 @@ export async function adminCreateCategoryAction(input: {
   nameKu: string;
   slug: string;
   iconName: string;
+  imageUrl?: string;
   descriptionKu?: string;
   sortOrder?: number;
   isActive?: boolean;
 }): Promise<ActionResult> {
-  if (!(await requireAdmin())) return { ok: false, message: "تەنها سوپەر ئەدمین دەتوانێت ئەم کارە بکات" };
+  if (!(await requireSuperAdmin())) return { ok: false, message: "تەنها سوپەر ئەدمین دەتوانێت پسپۆڕی زیاد بکات" };
 
   const parsed = categorySchema.safeParse(input);
   if (!parsed.success) return { ok: false, message: parsed.error.issues[0]?.message ?? "زانیارییەکان نادروستن" };
@@ -86,6 +101,7 @@ export async function adminCreateCategoryAction(input: {
       nameKu: data.nameKu,
       slug: data.slug,
       iconName: data.iconName,
+      imageUrl: data.imageUrl || null,
       descriptionKu: data.descriptionKu || null,
       sortOrder: data.sortOrder,
       isActive: data.isActive,
@@ -112,11 +128,12 @@ export async function adminUpdateCategoryAction(input: {
   nameKu: string;
   slug: string;
   iconName: string;
+  imageUrl?: string;
   descriptionKu?: string;
   sortOrder?: number;
   isActive: boolean;
 }): Promise<ActionResult> {
-  if (!(await requireAdmin())) return { ok: false, message: "تەنها سوپەر ئەدمین دەتوانێت ئەم کارە بکات" };
+  if (!(await requireSuperAdmin())) return { ok: false, message: "تەنها سوپەر ئەدمین دەتوانێت پسپۆڕی دەستکاری بکات" };
   if (!z.uuid().safeParse(input.id).success) return { ok: false, message: "ناسنامەی پسپۆڕی نادروستە" };
 
   const parsed = categorySchema.safeParse(input);
@@ -143,6 +160,7 @@ export async function adminUpdateCategoryAction(input: {
       nameKu: data.nameKu,
       slug: data.slug,
       iconName: data.iconName,
+      imageUrl: data.imageUrl || null,
       descriptionKu: data.descriptionKu || null,
       sortOrder: data.sortOrder,
       isActive: data.isActive,
@@ -154,7 +172,7 @@ export async function adminUpdateCategoryAction(input: {
 }
 
 export async function adminDeleteCategoryAction(categoryId: string): Promise<ActionResult> {
-  if (!(await requireAdmin())) return { ok: false, message: "تەنها سوپەر ئەدمین دەتوانێت ئەم کارە بکات" };
+  if (!(await requireSuperAdmin())) return { ok: false, message: "تەنها سوپەر ئەدمین دەتوانێت پسپۆڕی بسڕێتەوە" };
   if (!z.uuid().safeParse(categoryId).success) return { ok: false, message: "ناسنامەی پسپۆڕی نادروستە" };
 
   const [{ count }] = await db
@@ -205,7 +223,7 @@ export async function adminCreateServiceAction(input: {
   estimatedDurationMinutes: number;
   isActive?: boolean;
 }): Promise<ActionResult> {
-  if (!(await requireAdmin())) return { ok: false, message: "تەنها سوپەر ئەدمین دەتوانێت ئەم کارە بکات" };
+  if (!(await requireSuperAdmin())) return { ok: false, message: "تەنها سوپەر ئەدمین دەتوانێت خزمەتگوزاری زیاد بکات" };
 
   const parsed = serviceSchema.safeParse(input);
   if (!parsed.success) return { ok: false, message: parsed.error.issues[0]?.message ?? "زانیارییەکان نادروستن" };
@@ -246,7 +264,7 @@ export async function adminUpdateServiceAction(input: {
   estimatedDurationMinutes: number;
   isActive: boolean;
 }): Promise<ActionResult> {
-  if (!(await requireAdmin())) return { ok: false, message: "تەنها سوپەر ئەدمین دەتوانێت ئەم کارە بکات" };
+  if (!(await requireSuperAdmin())) return { ok: false, message: "تەنها سوپەر ئەدمین دەتوانێت خزمەتگوزاری دەستکاری بکات" };
   if (!z.uuid().safeParse(input.id).success) return { ok: false, message: "ناسنامەی خزمەتگوزاری نادروستە" };
 
   const parsed = serviceSchema.safeParse(input);
@@ -281,7 +299,7 @@ export async function adminUpdateServiceAction(input: {
 }
 
 export async function adminDeleteServiceAction(serviceId: string): Promise<ActionResult> {
-  if (!(await requireAdmin())) return { ok: false, message: "تەنها سوپەر ئەدمین دەتوانێت ئەم کارە بکات" };
+  if (!(await requireSuperAdmin())) return { ok: false, message: "تەنها سوپەر ئەدمین دەتوانێت خزمەتگوزاری بسڕێتەوە" };
   if (!z.uuid().safeParse(serviceId).success) return { ok: false, message: "ناسنامەی خزمەتگوزاری نادروستە" };
 
   const [{ count }] = await db

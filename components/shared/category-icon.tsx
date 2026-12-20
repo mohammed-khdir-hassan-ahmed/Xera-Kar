@@ -64,6 +64,19 @@ const ICONS: Record<string, React.ComponentType<LucideProps>> = {
   Truck,
   Car,
   Scissors,
+  // Lowercase / alias fallbacks
+  zap: Zap,
+  wrench: Wrench,
+  droplets: Droplets,
+  wind: AirVent,
+  airvent: AirVent,
+  hammer: Hammer,
+  paintbrush: PaintRoller,
+  paintroller: PaintRoller,
+  sparkles: Sparkles,
+  washingmachine: WashingMachine,
+  car: Car,
+  laptop: Laptop,
 };
 
 interface CategoryIconProps extends LucideProps {
@@ -72,6 +85,6 @@ interface CategoryIconProps extends LucideProps {
 }
 
 export function CategoryIcon({ name, ...props }: CategoryIconProps) {
-  const Icon = ICONS[name] ?? Wrench;
+  const Icon = ICONS[name] ?? ICONS[name?.toLowerCase()] ?? Wrench;
   return <Icon aria-hidden {...props} />;
 }

@@ -17,6 +17,7 @@ export interface AdminCategoryRow {
   nameKu: string;
   slug: string;
   iconName: string;
+  imageUrl: string | null;
   descriptionKu: string | null;
   sortOrder: number;
   isActive: boolean;
@@ -83,6 +84,7 @@ export async function getAdminCategories(): Promise<AdminCategoryRow[]> {
       nameKu: serviceCategories.nameKu,
       slug: serviceCategories.slug,
       iconName: serviceCategories.iconName,
+      imageUrl: serviceCategories.imageUrl,
       descriptionKu: serviceCategories.descriptionKu,
       sortOrder: serviceCategories.sortOrder,
       isActive: serviceCategories.isActive,

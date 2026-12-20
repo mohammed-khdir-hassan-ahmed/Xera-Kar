@@ -98,6 +98,7 @@ async function AdminDashboard() {
 
       <AdminPanel
         currentAdminId={user.id}
+        currentUserRole={user.role}
         banners={banners}
         categories={categories}
         services={services}

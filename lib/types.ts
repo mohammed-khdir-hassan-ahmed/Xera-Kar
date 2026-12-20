@@ -20,10 +20,12 @@ export interface CategoryRef {
   slug: string;
   nameKu: string;
   iconName: string;
+  imageUrl?: string | null;
 }
 
 export interface CategoryView extends CategoryRef {
   id: string;
+  imageUrl: string | null;
   descriptionKu: string | null;
   /** Verified technicians offering at least one service in this category. */
   technicianCount: number;

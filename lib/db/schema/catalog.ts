@@ -26,6 +26,8 @@ export const serviceCategories = pgTable(
     slug: varchar("slug", { length: 80 }).notNull(),
     /** lucide-react icon name, e.g. "Zap", "Wrench". */
     iconName: varchar("icon_name", { length: 50 }).notNull(),
+    /** Optional 3D illustration / custom image URL (ImageKit or /categories/*.jpg). */
+    imageUrl: text("image_url"),
     descriptionKu: text("description_ku"),
     /** Display order in the UI (lower first). */
     sortOrder: integer("sort_order").notNull().default(0),

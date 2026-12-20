@@ -15,13 +15,14 @@ import { UsersManager } from "@/components/dashboard/admin/users-manager";
 import type { AdminCategoryRow, AdminServiceRow, AdminTechnicianRow, AdminUserRow } from "@/lib/data/admin";
 import type { PromoBannerView } from "@/lib/data/banners";
 import type { SiteFeedbackView } from "@/lib/data/feedbacks";
-import type { BookingStatus, BookingView } from "@/lib/types";
+import type { BookingStatus, BookingView, UserRole } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 type AdminTab = "banners" | "categories" | "services" | "technicians" | "bookings" | "reports" | "feedbacks" | "users";
 
 interface AdminPanelProps {
   currentAdminId: string;
+  currentUserRole: UserRole;
   banners: PromoBannerView[];
   categories: AdminCategoryRow[];
   services: AdminServiceRow[];
@@ -34,6 +35,7 @@ interface AdminPanelProps {
 
 export function AdminPanel({
   currentAdminId,
+  currentUserRole,
   banners,
   categories,
   services,
@@ -49,6 +51,8 @@ export function AdminPanel({
   const pendingBookings = bookingCounts.PENDING ?? 0;
   const pendingFeedbacks = feedbacks.filter((f) => f.status === "PENDING").length;
 
+  const isSuperAdmin = currentUserRole === "SUPER_ADMIN";
+
   const tabs: {
     value: AdminTab;
     label: string;
@@ -57,8 +61,12 @@ export function AdminPanel({
     alertCount?: number;
   }[] = [
     { value: "banners", label: "ڕیکلامەکان", icon: Megaphone, count: banners.length },
-    { value: "categories", label: "پسپۆڕییەکان", icon: LayoutGrid, count: categories.length },
-    { value: "services", label: "خزمەتگوزاری و نرخ", icon: Wrench, count: services.length },
+    ...(isSuperAdmin
+      ? [
+          { value: "categories" as const, label: "پسپۆڕییەکان", icon: LayoutGrid, count: categories.length },
+          { value: "services" as const, label: "خزمەتگوزاری و نرخ", icon: Wrench, count: services.length },
+        ]
+      : []),
     { value: "technicians", label: "وەستاکان", icon: HardHat, count: technicians.length, alertCount: unverifiedTechs },
     { value: "bookings", label: "داواکارییەکان", icon: ClipboardList, count: bookings.length, alertCount: pendingBookings },
     { value: "reports", label: "ڕاپۆرت و داهات", icon: BarChart3, count: technicians.length },
@@ -134,13 +142,17 @@ export function AdminPanel({
           <BannersManager banners={banners} />
         </TabsContent>
 
-        <TabsContent value="categories" className="mt-0 min-w-0">
-          <CategoriesManager categories={categories} />
-        </TabsContent>
+        {isSuperAdmin && (
+          <TabsContent value="categories" className="mt-0 min-w-0">
+            <CategoriesManager categories={categories} />
+          </TabsContent>
+        )}
 
-        <TabsContent value="services" className="mt-0 min-w-0">
-          <ServicesManager services={services} categories={categories} />
-        </TabsContent>
+        {isSuperAdmin && (
+          <TabsContent value="services" className="mt-0 min-w-0">
+            <ServicesManager services={services} categories={categories} />
+          </TabsContent>
+        )}
 
         <TabsContent value="technicians" className="mt-0 min-w-0">
           <TechniciansManager technicians={technicians} categories={categories} services={services} />

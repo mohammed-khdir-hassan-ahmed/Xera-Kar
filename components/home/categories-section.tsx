@@ -9,6 +9,11 @@ const CATEGORY_IMAGES: Record<string, string> = {
   plumbing: "/categories/plumbing.jpg",
   it: "/categories/it.jpg",
   repair: "/categories/repair.jpg",
+  "ac-cooling": "/categories/ac-cooling.jpg",
+  carpentry: "/categories/carpentry.jpg",
+  painting: "/categories/painting.jpg",
+  cleaning: "/categories/cleaning.jpg",
+  appliances: "/categories/appliances.jpg",
 };
 
 export async function CategoriesSection() {
@@ -33,7 +38,7 @@ export async function CategoriesSection() {
         {/* 3D Visual Category Cards — Clean Grid for BOTH Mobile & Desktop */}
         <div className="mt-4 grid grid-cols-2 gap-3 sm:mt-6 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
           {categories.map((category) => {
-            const imgSrc = CATEGORY_IMAGES[category.slug];
+            const imgSrc = category.imageUrl || CATEGORY_IMAGES[category.slug];
             return (
               <Link
                 key={category.id}
