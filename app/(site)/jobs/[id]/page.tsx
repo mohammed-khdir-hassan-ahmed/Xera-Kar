@@ -124,6 +124,24 @@ async function JobDetailContent({ params }: Pick<PageProps<"/jobs/[id]">, "param
           </p>
         </div>
 
+        {job.problemImageUrl && (
+          <div>
+            <h2 className="text-sm font-bold text-foreground">وێنەی کێشەکە</h2>
+            <a
+              href={job.problemImageUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-2 block overflow-hidden rounded-2xl border border-border/70 bg-muted/20 dark:border-white/10"
+            >
+              <img
+                src={job.problemImageUrl}
+                alt={`وێنەی کێشە - ${job.service.titleKu}`}
+                className="max-h-96 w-full object-contain"
+              />
+            </a>
+          </div>
+        )}
+
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="rounded-2xl border border-border/60 p-4">
             <span className="text-xs text-muted-foreground">نرخی خەمڵێنراو</span>

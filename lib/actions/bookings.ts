@@ -153,6 +153,7 @@ export async function createBookingAction(_prev: BookingState, formData: FormDat
         serviceId: service.id,
         addressId,
         problemDescription: data.problemDescription,
+        problemImageUrl: data.problemImageUrl ?? null,
         urgencyLevel: data.urgencyLevel,
         scheduledAt,
         quotedPrice: technician?.customPrice ?? null,

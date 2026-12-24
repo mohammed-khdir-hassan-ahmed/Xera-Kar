@@ -44,6 +44,7 @@ function toView(b: BookingRow): BookingView {
     createdAt: b.createdAt.toISOString(),
     completedAt: b.completedAt?.toISOString() ?? null,
     problemDescription: b.problemDescription,
+    problemImageUrl: b.problemImageUrl ?? null,
     quotedPrice: b.quotedPrice,
     finalPrice: b.finalPrice,
     currency: b.currency,

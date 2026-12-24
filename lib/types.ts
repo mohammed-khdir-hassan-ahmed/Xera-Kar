@@ -92,6 +92,7 @@ export interface BookingView {
   createdAt: string;
   completedAt: string | null;
   problemDescription: string;
+  problemImageUrl: string | null;
   quotedPrice: number | null;
   finalPrice: number | null;
   currency: Currency;

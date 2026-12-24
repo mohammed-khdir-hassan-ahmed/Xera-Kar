@@ -47,6 +47,8 @@ export const bookings = pgTable(
       .notNull()
       .references(() => customerAddresses.id, { onDelete: "restrict" }),
     problemDescription: text("problem_description").notNull(),
+    /** Optional photo of the issue uploaded by the customer so technicians can estimate better. */
+    problemImageUrl: text("problem_image_url"),
     urgencyLevel: urgencyLevelEnum("urgency_level").notNull().default("NORMAL"),
     /** Requested visit time. NULL = as soon as possible (typical for EMERGENCY). */
     scheduledAt: timestamp("scheduled_at", { withTimezone: true, mode: "date" }),

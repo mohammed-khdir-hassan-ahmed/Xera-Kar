@@ -76,6 +76,14 @@ export const bookingSchema = z
       .trim()
       .min(10, "تکایە کێشەکە بە لانیکەم 10 پیت ڕوون بکەرەوە")
       .max(1000, "وەسفەکە زۆر درێژە"),
+    problemImageUrl: z
+      .string()
+      .trim()
+      .optional()
+      .transform((v) => (v ? v : undefined))
+      .refine((v) => !v || v.startsWith("https://") || v.startsWith("http://") || v.startsWith("/"), {
+        message: "بەستەری وێنە نادروستە",
+      }),
     addressId: z.string().min(1, "ناونیشانێک هەڵبژێرە"),
     addressLabel: optionalText(50),
     city: z.string().optional(),

@@ -151,6 +151,17 @@ async function JobsFeed({ searchParams }: Pick<PageProps<"/jobs">, "searchParams
                     {job.problemDescription}
                   </p>
 
+                  {job.problemImageUrl && (
+                    <div className="mt-3 overflow-hidden rounded-2xl border border-border/60 bg-muted/30 dark:border-white/8">
+                      <img
+                        src={job.problemImageUrl}
+                        alt={job.service.titleKu}
+                        loading="lazy"
+                        className="h-36 w-full object-cover"
+                      />
+                    </div>
+                  )}
+
                   {/* Location pill */}
                   <div className="mt-3.5 flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
                     <MapPin className="size-3.5 shrink-0 text-brand" />

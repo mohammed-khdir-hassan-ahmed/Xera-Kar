@@ -25,6 +25,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { BookingSuccessDialog } from "@/components/booking/booking-success-dialog";
+import { ProblemImageUpload } from "@/components/booking/problem-image-upload";
 import { CategoryIcon } from "@/components/shared/category-icon";
 import { FormAlert } from "@/components/shared/form-alert";
 import { FormField, fieldA11y } from "@/components/shared/form-field";
@@ -241,6 +242,8 @@ export function BookingForm({ categories, services, addresses, technician, defau
                 {problem.length} / {MAX_DESCRIPTION}
               </span>
             </FormField>
+
+            <ProblemImageUpload defaultValue={state.values?.problemImageUrl} />
           </FormSection>
 
           {/* 3. Address */}
